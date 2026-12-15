@@ -100,7 +100,7 @@ jobs:
       # "No credential configured" and "the reviewer crashed" are different facts and must not
       # look the same. Without this, a repo that never configured a key shows a red X on every
       # single PR — and a check that is always red is a check nobody reads.
-      HAS_CLAUDE_CREDENTIAL: ${{ github.repository_owner != 'funnel-futurist' && (secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '') && 'yes' || 'no' }}
+      HAS_CLAUDE_CREDENTIAL: ${{ github.repository_owner != 'funnel-futurist' && github.repository_owner != 'ff-products' && (secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '') && 'yes' || 'no' }}
     steps:
       - name: AI review is not configured
         if: env.HAS_CLAUDE_CREDENTIAL != 'yes'
