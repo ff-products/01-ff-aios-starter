@@ -3,7 +3,7 @@
   "status": "source_pinned_entitlement_undecided",
   "repository": "funnel-futurist/ff-evergreen-intelligence",
   "planned_repository": "funnel-futurist/ff-evergreen-intelligence",
-  "read_ref": "7b7f873670c4a138d9ead7c0449e841fba8168f6",
+  "read_ref": "2ea385085061f71c62e1666eeff76dfbeed7ac1a",
   "brains": [
     {
       "id": "copy",
@@ -40,7 +40,7 @@
   "read_identity": null,
   "verification_receipt": null,
   "verified_at": null,
-  "notes": "Pinned to the reviewed Evergreen revision 7b7f8736 (the revision Company 01-ff-aios pins in #1651, after owner-approved Evergreen #88-#96 and #97-#100; #101 not included). Previous pin 610d6c58; rollback: revert to it. Read access is still granted per entitled reader by the owning business process; this file is not an entitlement system and grants nothing. entitled_methods and skills stay empty until the entitlement list is decided; each entry then names a method ID, its version from capability.json at read_ref, and a blank 00_AIOS/bindings/<id>.md. Never store tokens, keys, passwords, client data or private inputs here.",
+  "notes": "Pinned to the reviewed consolidated Evergreen source at 2ea385085061f71c62e1666eeff76dfbeed7ac1a. Previous source pin7b7f873670c4a138d9ead7c0449e841fba8168f6; rollback restores that pin. This is default source discovery only, not an entitlement system, working connection, approved Starter release or upgrade of an existing workspace. Read access is granted per entitled reader by the owning business process. entitled_methods and skills remain empty until the company-specific entitlement list is decided; each admitted entry names a method ID, its version from capability.json at its selected ref, and a company-owned binding path under00_AIOS/bindings/. This change grants no methods, access or redistribution. Existing released tags/records and company-owned seeds remain unchanged. Never store tokens, keys, passwords, client data or private inputs here.",
   "entitled_methods": [],
   "entitlement_decision": {
     "status": "undecided",
