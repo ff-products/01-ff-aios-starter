@@ -21,18 +21,12 @@ KEY = "test-key-aaaaaaaaaaaaaaaaaaaaaaaa"
 URL = "https://example.test/functions/v1/phase-unlock"
 
 
-class Res(object):
+class Res(io.BytesIO):
+    """A single-use response stream that closes when the request exits."""
+
     def __init__(self, status, body):
-        self.status, self._b = status, json.dumps(body).encode()
-
-    def read(self):
-        return self._b
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *a):
-        return False
+        super().__init__(json.dumps(body).encode())
+        self.status = status
 
 
 def opener_returning(status, body, seen=None):

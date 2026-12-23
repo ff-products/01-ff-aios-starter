@@ -1,7 +1,7 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import test from 'node:test';
 const require = createRequire(import.meta.url);
 const { parseSnapshot, createReader, buildView, safeLink, timestamp } = require('../../03_RevOps/site/status/status.js');
 const fixtureText = readFileSync(new URL('../../03_RevOps/site/status/example_status.json', import.meta.url), 'utf8');
