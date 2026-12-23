@@ -13,7 +13,7 @@ Feeds back into: the tools-and-access part of orientation and each credential-de
 Recommended teaching draft, December 10, 2026.
 This expands the existing keys lesson in place.
 The reviewed changes to the keys standard, `env_keys` skill and key registry were merged into the Starter source on December 10, 2026. That is a source change only: the Doppler route below stays a candidate custody path until its own qualification passes.
-Follow the [Starter keys standard](https://github.com/funnel-futurist/01-ff-aios-starter/blob/d04a417e13d5ee39fd447512313a1880693613d1/00-standards/06_env_and_keys.md) and the specifically approved Keychain or encrypted host route for your task.
+Follow the [Starter keys standard](https://github.com/ff-products/01-ff-aios-starter/blob/d04a417e13d5ee39fd447512313a1880693613d1/00-standards/06_env_and_keys.md) and the specifically approved Keychain or encrypted host route for your task.
 The synthetic exercise can be used without a Doppler account, installation or paid plan.
 
 ## 1. Start with the job the app must do
@@ -53,7 +53,7 @@ It is plain text, so a person or program that can read the file can read the cre
 The current Starter permits one personal core `.env`, excluded from Git (the system that records project changes).
 The tracked `.env.example` contains labels and empty values.
 The agent must not open, search, source or print a real `.env`, even to discover its names.
-Before creating a real `.env`, the person confirms that Git excludes it and follows the current [`env_keys` skill](https://github.com/funnel-futurist/01-ff-aios-starter/blob/d04a417e13d5ee39fd447512313a1880693613d1/.claude/skills/env_keys/SKILL.md).
+Before creating a real `.env`, the person confirms that Git excludes it and follows the current [`env_keys` skill](https://github.com/ff-products/01-ff-aios-starter/blob/d04a417e13d5ee39fd447512313a1880693613d1/.claude/skills/env_keys/SKILL.md).
 Use its person-run presence check for real local credentials.
 
 For the made-up tool, the shareable example is:
@@ -75,7 +75,7 @@ Use its approved encrypted host setting rather than copying the app key into eac
 ## 3. Know what each store does
 
 Custody means where a credential is held and who can retrieve it.
-The [current Starter standard](https://github.com/funnel-futurist/01-ff-aios-starter/blob/d04a417e13d5ee39fd447512313a1880693613d1/00-standards/06_env_and_keys.md) remains the authority for the existing allowed stores.
+The [current Starter standard](https://github.com/ff-products/01-ff-aios-starter/blob/d04a417e13d5ee39fd447512313a1880693613d1/00-standards/06_env_and_keys.md) remains the authority for the existing allowed stores.
 The following table explains the candidate addition the standard now describes, without authorizing a move.
 
 | Place | Its job | What the learner records |
@@ -243,7 +243,7 @@ No client secret value belongs in a repository file, issue, Typeform, ClickUp ta
 Who pays, who holds the credential, which provider project owns it and which host uses it are separate questions.
 Use personal keys for personal work where the provider permits them, and dedicated credentials for apps.
 Named sharing through the approved password manager remains the current route when separate credentials are unavailable.
-Record the holder roles in the local instance's key registry, which follows the [Starter template](https://github.com/funnel-futurist/01-ff-aios-starter/blob/d04a417e13d5ee39fd447512313a1880693613d1/00_AIOS/systems/key_registry.md) and contains names and statuses only.
+Record the holder roles in the local instance's key registry, which follows the [Starter template](https://github.com/ff-products/01-ff-aios-starter/blob/d04a417e13d5ee39fd447512313a1880693613d1/00_AIOS/systems/key_registry.md) and contains names and statuses only.
 
 An alert tells you spending crossed an amount; calls can continue.
 An enforced limit is a provider control intended to reject further usage at its recorded boundary.

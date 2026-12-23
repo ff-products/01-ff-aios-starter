@@ -27,6 +27,8 @@ one whose files no longer hash to what the manifest recorded.
 
 ## The commands
 
+Run `start` and `verify --target .` from the root of the **installed company workspace**. The dot means the folder you are in. Run `install` and `upgrade` from the separate **Starter source folder**, checked out at the approved tag, with `--target` pointing to the company folder. A joining operator uses the owner-assigned company workspace and [START_HERE.md](../START_HERE.md); they do not install over it or self-assign founder.
+
 ```bash
 python3 scripts/aios/aios.py start                 # who you are, what you may do, what is installed
 python3 scripts/aios/aios.py verify --target .     # does this workspace still match its release?
@@ -128,18 +130,23 @@ The command writes one short stub per skill in `.claude/skills/<name>/SKILL.md` 
 
 ## Getting an exact release
 
-Every release is a record, `releases/starter-X.Y.Z.json`, plus a tag, `starter-X.Y.Z`. The
-record lives in `releases/`, which the package never ships, so the commit that records a
-founder's approval installs exactly the same files as the commit it pins. **That approval
-commit is the one tagged.** A checkout of the tag then carries the approved record, and the
-installer accepts it.
+Each release has an approved record in `releases/starter-X.Y.Z.json` and a matching tag,
+`starter-X.Y.Z`. Maintainers use `release tag-target` to combine the pinned source with
+only its approved record and release brief. The annotated tag points to that computed
+commit. Tagging the approval merge directly could include unrelated changes.
+Follow [the maintainer procedure](#for-maintainers-approving-a-release) when cutting a release.
 
 ```bash
-git clone https://github.com/funnel-futurist/01-ff-aios-starter.git
+git clone https://github.com/ff-products/01-ff-aios-starter.git
 cd 01-ff-aios-starter
+git tag --list 'starter-*' --sort=-version:refname
+# Inspect releases/ and choose the matching record whose status is approved.
+# Replace every starter-X.Y.Z below with that approved release ID; do not paste X.Y.Z.
 python3 scripts/aios/aios.py release check-tag starter-X.Y.Z --release-id starter-X.Y.Z
 git checkout starter-X.Y.Z        # only once check-tag says the tag is the approved release
 ```
+
+Discover approval from the release record, not the newest tag, branch name or feature heading. At the reviewed source cut, the newest approved record is `starter-3.9.0`; the 3.10 source notes are not an approved 3.10 release. See [Getting Started step 6](../GETTING_STARTED.md#the-critical-path-do-these-in-order) for the concrete 3.9 example.
 
 `check-tag` proves both halves: the record at the tag is approved and pinned, and every
 package file at the tag is byte-identical to the pin. If it refuses, don't install from the
@@ -159,6 +166,8 @@ Keep a receipt in the client's existing setup record: requested App permissions,
 The installer can finish while an App read remains refused. Report those states separately; do not label agent access verified until the required readbacks pass. A release upgrade does not authorize additional App permissions, workflow execution, paid calls or production changes. Existing approvals and release conditions still govern those actions.
 
 ## Installing a new workspace
+
+Stay in the **verified Starter tag checkout** for this command. Save `my-org.json` there as described below. `../my-new-workspace` is the separate target folder next to Starter, not the Starter folder itself. After a successful install, open that target and run its `start` and `verify --target .` commands there.
 
 ```bash
 python3 scripts/aios/aios.py install \

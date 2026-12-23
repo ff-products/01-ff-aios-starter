@@ -1274,6 +1274,7 @@ class ReviewRoundTwelve(Existing):
         # Since round 22 an edited record isn't trusted to say which files the adoption made: rollback
         # refuses and changes nothing until it's restored from git.
         record = self.adopted()
+        original_mode = os.stat(record).st_mode & 0o777
         data = util.read_json(record)
         data["installed_at"] = "edited by hand"
         util.write_json(record, data)  # canonical bytes, same plan hash: only the seal tells
@@ -1288,7 +1289,9 @@ class ReviewRoundTwelve(Existing):
             self.assertEqual(fh.read(), edited)
         for path in ADOPTED:
             self.assertTrue(os.path.lexists(os.path.join(self.target, path)), path)
-        run_git(self.target, "checkout", "--", ".aios/install.json")  # restored, it rolls back
+        run_git(self.target, "checkout", "--", ".aios/install.json")
+        # Git honors umask on checkout. This case restores both bytes and permissions.
+        os.chmod(record, original_mode)
         code, out, err = self.cli("rollback", "--target", self.target, "--repo", self.source)
         self.assertEqual(code, 0, out + err)
         self.assertFalse(os.path.lexists(record))
