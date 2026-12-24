@@ -33,7 +33,7 @@ method_source:
   repository: "<verified Evergreen owner/repository>"
   commit: "<exact commit read for this task>"
   brains:
-    - id: "<copy|creation|team|profit|attention>"
+    - id: "<copy|creation|team|profit|attention|development>"
       method: "<actual method ID or repository path>"
 company_inputs:
   - "<private company path or approved source reference>"

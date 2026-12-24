@@ -31,7 +31,7 @@ No hosted Core, or FF key-issuance service is required for ordinary company work
 
 - Installed Starter release: `.aios/install.json`.
 - Company registry row: `estate.yaml`.
-- Planned or verified Evergreen connection: `00_AIOS/evergreen.json`.
+- Evergreen source and access status: `00_AIOS/evergreen.json`.
 - Layout and release decisions: `docs/decisions/`.
 
 Pinned, approved releases remain the upgrade route. Keep existing company edits and use a reviewed adoption PR for new seed guidance.
