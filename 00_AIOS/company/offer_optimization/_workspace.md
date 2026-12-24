@@ -2,6 +2,8 @@
 
 > Your offer stack, what you sell, how it's positioned, and why it's the obvious choice.
 
+> **This is the blank worksheet.** Save your filled-in copy beside it as `offer_optimization.md`. `/f6_completeness_check` skips this file, so answers written here are not counted.
+
 ---
 
 ## Core Offer

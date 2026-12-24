@@ -2,7 +2,7 @@
 
 **Status: proposed.** This page says which folder in your AIOS holds the records for each Bowtie stage. The Bowtie is FF's eleven-stage customer lifecycle: four stages to win a customer, three to deliver, four to compound. This page moves no files and runs nothing.
 
-The canonical stage list, with owners and course modules, is FF's Bowtie map (`00_system/maps/bowtie.md` in FF's methods library, reached through your FF access). Use its stage names in headings, file names and metric tags.
+The canonical stage list, with owners and course modules, is FF's Bowtie map (`00_system/maps/bowtie.md` in FF's methods library, which needs Evergreen access). The table below is enough without it. Use its stage names in headings, file names and metric tags.
 
 ## Stage folders
 
@@ -29,4 +29,4 @@ Some offers skip a stage, and some customers enter further down (a referral, for
 
 ## Metrics
 
-No formulas here. Each stage's measures and formulas come from the Profit OS method `docs/methods/bowtie_stage_metrics.md`. Record your own results in `03_RevOps/reports/`.
+No formulas here. Each stage's measures and formulas come from FF's Profit OS method, which needs Evergreen access. Without it, write down how you count each number beside the number. Record your own results in `03_RevOps/reports/`.

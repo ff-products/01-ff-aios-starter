@@ -2,6 +2,8 @@
 
 > Your core messaging architecture. Every ad, email, page, and script draws from this.
 
+> **This is the blank worksheet.** Save your filled-in copy beside it as `pitch_and_messaging.md`. `/f6_completeness_check` skips this file, so answers written here are not counted.
+
 ---
 
 ## Core Message

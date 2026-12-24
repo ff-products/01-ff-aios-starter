@@ -4,7 +4,7 @@ This private repository is one company's instance. First identify the business o
 
 ## Follow the request to its output
 
-Read the [managed output-routing instructions](../docs/output-routing.md), then the [production output index](../01_Creation/README.md) for a report or clarity review. Keep company defaults here and follow the existing output owner for other domains.
+For company facts, client call prep, meeting to tasks, a short email or a one-page report, use [your first-week jobs](../docs/output-routing.md#your-first-week-jobs). For any other output, read the rest of that page, then the [production output index](../01_Creation/README.md) for a competitor report or a clarity review. Keep company defaults here and follow the existing output owner for other domains.
 
 ## Choose the company home
 
@@ -23,7 +23,7 @@ A decision that changes the business belongs in `00_AIOS/decisions_log.md`. Proj
 
 ## Choose the shared brain
 
-The brains below are planned in FF's private Evergreen repository (shared with entitled clients). Their listing is not proof that content is published or readable. Resolve them through [evergreen.json](evergreen.json) and follow the [read contract](../docs/architecture/evergreen_aios.md).
+The brains below live in the private Evergreen repository of Funnel Futurist (FF), which publishes this Starter. It opens only for companies FF has given access; without it, use the local routes above. This list is not proof that you can read it. Resolve them through [evergreen.json](evergreen.json) and follow the [read contract](../docs/architecture/evergreen_aios.md).
 
 | Task | Primary brain ID | Brain | Company result |
 |---|---|---|---|

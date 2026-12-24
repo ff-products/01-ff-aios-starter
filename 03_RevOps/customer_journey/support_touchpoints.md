@@ -91,10 +91,10 @@ You can always ask Claude: **"What was decided on our last call?"** and it pulls
 
 ## Getting Set Up
 
-This repo was created from the ff-aios-starter template. For the canonical setup walk, see `GETTING_STARTED.md` and run the `/onboard_wizard` skill. Come back here once you're set up and want to understand how support touchpoints work.
+This workspace was installed from the AIOS Starter. For the canonical setup walk, see `GETTING_STARTED.md` and run the `/onboard_wizard` skill. Come back here once you're set up and want to understand how support touchpoints work.
 
 **Two ways you may have gotten this repo:**
-- You clicked "Use this template" on GitHub and own it yourself. That's the primary path.
+- You ran the Starter's installer into your own empty repository. That's the primary path.
 - Your agency created the repo for you. In that case, they may have invited you to it instead. Either way, you own the workspace.
 
 ---

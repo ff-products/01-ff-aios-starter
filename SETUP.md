@@ -16,8 +16,8 @@ git, Python 3, Node.js and the GitHub CLI, signed in with `gh auth login`. See G
 
 **Start with the first output this company needs**
 
-Open the approved method for that output and read its required questions.  
-The method tells you what it needs, and the company workspace supplies the answers its operator may use.
+Pick the job from [your first-week jobs](docs/output-routing.md#your-first-week-jobs) and read the inputs its result page asks for. Those five need nothing beyond this workspace. A method marked **Needs Evergreen access** opens only once your company has that access; until then use the local route its page names.  
+The page tells you what it needs, and the company workspace supplies the answers its operator may use.
 
 **Company defaults**
 
@@ -84,7 +84,7 @@ Take one before any risky change, and on a schedule you choose. Keep the files o
 - Card: [Download a Supabase backup](docs/human_steps/download_a_supabase_backup.md)
 
 ## 8. First-run checks
-Run these in the workspace. Each should pass before real work starts.
+Run these in the workspace. The first three should pass before real work starts. The last two read your repository on GitHub, so they need the repository pushed and `gh` signed in. On a personal free GitHub account a private repository can't have branch protection, so both report founder review as not in force. That is expected there: write it down and keep working. On a paid plan or in an organization on a paid plan, follow the card they name until they pass.
 ```sh
 python3 scripts/aios/aios.py start                  # your name, your role, the release, the layout
 python3 scripts/aios/aios.py verify --target .      # "matches the installed release"

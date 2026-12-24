@@ -1,5 +1,7 @@
 # Draft clarity review
 
+> **Needs Evergreen access** for the Copy method. Without it, run `/qc_review` on the draft, which checks it against your own preferences, and say that is what was used.
+
 Owner: Copy. Result: a short check result and targeted fixes beside the original draft in the existing private job. This is an unrelated route to competitor research; it requires no new audience or publishing connection.
 
 Read the instance router and its company-owned Evergreen source reference. Resolve the Copy method at that exact entitled revision: `01_copy_brain/methods/draft_clarity_check/METHOD_VERSION.json` names the implementation and hash. Open the method body and verify its hash before use. Use that version's check count and result shape, not a newer main branch or a remembered checklist.

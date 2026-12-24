@@ -9,7 +9,7 @@ Run this at the start of every Claude Code session to orient yourself.
 
 ## Steps
 
-1. Read `CLAUDE.md` for workspace rules and operating context.
+1. Read `AGENTS.md` for workspace rules and operating context.
 2. Read all documents in `00_AIOS/company/`, scan each subfolder for completed F6 docs (ignore empty `_workspace.md` templates).
 3. Read `03_RevOps/customer_journey/engagement_timeline.md`, current phase, schedule, standing meetings.
 4. Read `03_RevOps/customer_journey/task_tracker.md`, what's active, blocked, and up next.
@@ -29,7 +29,7 @@ F6 status: [X/6 complete, list which are done]
 
 Active tasks: [count from task tracker]
 Blocked: [count + brief description of what's blocked]
-Review queue: [count of files in _review_queue]
+Review queue: [count of files in review_queue]
 
 Last VA handoff: [date + 1-line summary]
 Last decision: [most recent from decisions_log]
