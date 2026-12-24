@@ -18,7 +18,7 @@ For a first install, upgrade or rollback, follow [Install and upgrade](docs/INST
 
 A **company instance** is one private, company-owned AIOS repository. Its folders hold company context, people, projects, configuration, work and evidence. Delegation, commercial operations and Attention are domains inside that workspace. They do not require separate instance repositories.
 
-**FF's private Evergreen repository (shared with entitled clients)** is the planned shared source for five reusable brains. It holds methods, skills, jobs, operating instructions and quality controls. An authorized assistant reads the needed method, applies it to private company context and writes the result into this AIOS. Evergreen does not receive that private context.
+**FF's private Evergreen repository (shared with entitled clients)** is the shared source for reusable methods, and a client can read it only after Funnel Futurist grants access. It holds methods, skills, jobs, operating instructions and quality controls. An authorized assistant reads the needed method, applies it to private company context and writes the result into this AIOS. Evergreen does not receive that private context.
 
 | Brain | Owns the reusable method for | Typical company home |
 |---|---|---|
