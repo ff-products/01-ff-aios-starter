@@ -1,6 +1,6 @@
 # Routing: the method and the company's work
 
-This private repository is one company's instance. First identify the business outcome and its owning folder. Then read the required shared method, if any, from the verified Evergreen source. Five brains do not require five company repositories.
+This private repository is one company's instance. First identify the business outcome and its owning folder. Then read the required shared method, if any, from the verified Evergreen source. Six brains do not require six company repositories.
 
 ## Follow the request to its output
 
@@ -32,6 +32,7 @@ The brains below live in the private Evergreen repository of Funnel Futurist (FF
 | Hiring, role setup, delegation, SOP, operator development or job method | `team` | AI-Augmented Team | `02_Team_Ops/`; recurring configuration in `05_Jobs/` |
 | Capture, nurture, sales process, deal handoff, revenue or economics | `profit` | Profit OS | `03_RevOps/`; approved offer decisions stay in `00_AIOS/company/` |
 | Authority content, channel strategy, distribution, publishing or performance | `attention` | Attention | `04_Attention/` |
+| Building or checking software | `development` | Development | The repository that owns the software |
 
 For a cross-domain request, name one outcome owner and the handoff between contributors. A campaign can use Attention's brief, Copy's persuasion method and Creation's production method without duplicating their sources. Record each method revision actually used.
 

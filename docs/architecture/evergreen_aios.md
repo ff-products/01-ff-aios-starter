@@ -4,7 +4,7 @@
 
 Evergreen is the shared repository of reusable FF intelligence. Your AIOS is the private company workspace. Your own assistant reads an authorized method from Evergreen, uses your permitted company context and produces a reviewable result here.
 
-The public Starter contains generic workspace instructions and templates. It does not contain the five-brain source in FF's private Evergreen repository (shared with entitled clients), grant access to it or establish a working connector. The planned source structure is listed in [the company reference](../../00_AIOS/evergreen.json). Until the actual source and permissions are verified, report it as planned.
+The public Starter contains generic workspace instructions and templates. It does not contain the methods in FF's private Evergreen repository (shared with entitled clients), grant access to it or establish a working connector. The source structure is listed in [the company reference](../../00_AIOS/evergreen.json). Until the actual source and permissions are verified, report your access as unverified.
 
 ## Establish the connection
 

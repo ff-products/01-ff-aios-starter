@@ -27,8 +27,9 @@ A **company instance** is one private, company-owned AIOS repository. Its folder
 | AI-Augmented Team | Hiring, delegation, operator development, SOPs and jobs | `02_Team_Ops/` and `05_Jobs/` |
 | Profit OS | Capture, conversion, close, commercial handoff and revenue operations | `03_RevOps/` |
 | Attention | The authentic authority flywheel, distribution, publishing and performance | `04_Attention/` |
+| Development | Building and checking software | The repository that owns the software |
 
-The five brains describe who owns a method. The seven workspace folders describe where this company's work lives. [Workspace routing](00_AIOS/routing.md) joins those two maps.
+The six brains describe who owns a method. The seven workspace folders describe where this company's work lives. [Workspace routing](00_AIOS/routing.md) joins those two maps.
 
 A separate deployed application or restricted data store can retain its existing home where there is a concrete deployment or access requirement. Record that dependency instead of inventing another instance.
 
