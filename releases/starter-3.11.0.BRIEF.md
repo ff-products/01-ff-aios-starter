@@ -1,6 +1,6 @@
 # Starter 3.11.0
 
-**Draft. Not approved, tagged or installable yet.** Source revision `65a7e9f4cf148082fd50530370e7789cb126a017`. The package contains 123 managed files, 82 seed files and 25 skills. Use the release only after its record says `"status": "approved"` and the published tag passes its strict check.
+Approved source revision `65a7e9f4cf148082fd50530370e7789cb126a017`. The package contains 123 managed files, 82 seed files and 25 skills. Use the release only after its record says `"status": "approved"` and the published tag passes its strict check.
 
 ## What changed since 3.10.0
 

@@ -1,7 +1,8 @@
 {
   "approval": {
-    "approved_at": null,
-    "approved_by": null
+    "approved_at": "2026-12-26T05:42:22Z",
+    "approved_by": "phoenix-ship-it",
+    "basis": "Approved by phoenix-ship-it in the publish command for starter-3.11.0 at 65a7e9f4cf148082fd50530370e7789cb126a017. Client upgrades remain separate."
   },
   "compatibility": {
     "breaking": [
@@ -1428,6 +1429,6 @@
     "workspace_health",
     "wrap-up"
   ],
-  "status": "draft",
+  "status": "approved",
   "version": "3.11.0"
 }
