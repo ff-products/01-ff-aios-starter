@@ -2,6 +2,8 @@
 
 > This document is built during your onboarding and updated as your market evolves.
 
+> **This is the blank worksheet.** Save your filled-in copy beside it as `market_analysis.md`. `/f6_completeness_check` skips this file, so answers written here are not counted.
+
 ---
 
 ## Market Overview

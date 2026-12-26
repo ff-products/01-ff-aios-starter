@@ -6,7 +6,7 @@
 
 ## Which folder should I open?
 
-**Joining a business?** Ask the owner for its private repository link and your assigned role. A repository is a project folder with a history of saved changes. Open that company copy, read its existing entry instructions (`AGENTS.md` on a fresh 3.9 install), then run `python3 scripts/aios/aios.py start` in its root folder (the folder containing `scripts/` and `.aios/`). Stop if the company or role is wrong; the owner resolves access and role configuration. Do not make yourself founder, install Starter, or repeat the founder setup below. Use [START_HERE.md](START_HERE.md) for the working routine. If individual onboarding is assigned, tell the wizard you are joining an existing business; keep company setup, connections and invitations with their authorized owners. Begin with one in-role draft for review.
+**Joining a business?** Ask the owner for its private repository link and your assigned role. A repository is a project folder with a history of saved changes. Open that company copy, read its existing entry instructions (`AGENTS.md` from Starter 3.9 on), then run `python3 scripts/aios/aios.py start` in its root folder (the folder containing `scripts/` and `.aios/`). Stop if the company or role is wrong; the owner resolves access and role configuration. Do not make yourself founder, install Starter, or repeat the founder setup below. Use [START_HERE.md](START_HERE.md) for the working routine. If individual onboarding is assigned, tell the wizard you are joining an existing business; keep company setup, connections and invitations with their authorized owners. Begin with one in-role draft for review.
 
 **Practising for certification?** Use [your learning sandbox](docs/LEARNING_SANDBOX.md). This is a separate private workspace. Use an invented business and invented records, even when the onboarding wizard asks about Drive or a customer. Never connect your employer’s accounts here.
 
@@ -49,20 +49,20 @@ Open the installed company folder in your assistant. Read `AGENTS.md` first. Con
    cd 01-ff-aios-starter
    git tag --list 'starter-*' --sort=-version:refname
    ```
-   In this **Starter folder**, open `releases/` and find the newest version whose record says `"status": "approved"`. Match its `release_id`, version and tag. A tag or a newer source feature is not approval. At this reviewed source cut, `starter-3.9.0` is the newest approved release; the examples below use it. If your owner assigns a different approved release, use its matching record and tag throughout [the install guide](docs/INSTALL_AND_UPGRADE.md#getting-an-exact-release). Do not install a draft, superseded release or mutable `main`.
+   In this **Starter folder**, open `releases/` and find the newest version whose record says `"status": "approved"`. Match its `release_id`, version and tag. A tag or a newer source feature is not approval. The lines below use `starter-3.10.0`. If `releases/` shows a newer approved record, or your owner assigns a different approved release, put that release's name in every line below that says `starter-3.10.0`, and use its matching record and tag throughout [the install guide](docs/INSTALL_AND_UPGRADE.md#getting-an-exact-release). Do not install a draft, superseded release or mutable `main`.
 
    Still in the Starter folder, check the approved tag:
    ```sh
-   python3 scripts/aios/aios.py release check-tag starter-3.9.0 --release-id starter-3.9.0
+   python3 scripts/aios/aios.py release check-tag starter-3.10.0 --release-id starter-3.10.0
    ```
    Stop if it refuses. Only after it passes:
    ```sh
-   git checkout starter-3.9.0
+   git checkout starter-3.10.0
    ```
    Follow [Your organization config](docs/INSTALL_AND_UPGRADE.md#your-organization-config) and save `my-org.json` in this Starter folder. It names the actual target repository and the founder's real assigned GitHub identity. Credential references are not secret values. An operator cannot self-assign founder; a delegated installation needs its separately approved route.
    Run the installation line by itself. If it refuses, stop; do not continue to the target commands.
    ```sh
-   python3 scripts/aios/aios.py install --release releases/starter-3.9.0.json --target ../my-aios --config my-org.json
+   python3 scripts/aios/aios.py install --release releases/starter-3.10.0.json --target ../my-aios --config my-org.json
    ```
    After a successful install, change to the target and check it:
    ```sh
@@ -77,7 +77,7 @@ Open the installed company folder in your assistant. Read `AGENTS.md` first. Con
    ```
    **Stop and inspect that staged-name list before committing.** It must contain only the intended installation files, with no real `.env`, credential or unrelated private files. An ignore rule does not protect a file already tracked or force-added. If anything is unexpected, do not commit or push; keep the draft and get a reviewed correction. A filename check is not a replacement for the normal secret checks. Only after the list is correct, run `git commit -m "Install AIOS"`, then `git push`. Already used "Use this template"? Follow the install guide's existing recovery section instead of overwriting that workspace.
 
-7. **Open the installed company folder and its entry file.** VS Code: File → Open Folder → pick `my-aios`, not `01-ff-aios-starter`. A fresh 3.9 install has `AGENTS.md` as your constitution and `CLAUDE.md` as a compatibility pointer containing `@AGENTS.md`. Read and maintain your company instructions in `AGENTS.md`; leave that pointer intact. You should also see `SETUP.md` and the domain folders `00_AIOS` to `05_Jobs` plus `99_Archive`. Run `python3 scripts/aios/aios.py start` from this folder. A new founder should see their GitHub name, founder role and the installed release. A joining operator should see the role the owner assigned, not founder. Existing older installations follow [the reviewed 3.9 entry-adoption route](docs/INSTALL_AND_UPGRADE.md#upgrading-to-39-agentsmd-becomes-the-one-entry); do not paste over either entry file. The founder then fills in this company's `estate.yaml` registry row ([SETUP.md](SETUP.md) step 2); until its `repo` line is filled in, `python3 scripts/aios/aios.py instance check` flags it.
+7. **Open the installed company folder and its entry file.** VS Code: File → Open Folder → pick `my-aios`, not `01-ff-aios-starter`. From Starter 3.9 on, a fresh install has `AGENTS.md` as your constitution and `CLAUDE.md` as a compatibility pointer containing `@AGENTS.md`. Read and maintain your company instructions in `AGENTS.md`; leave that pointer intact. You should also see `SETUP.md` and the domain folders `00_AIOS` to `05_Jobs` plus `99_Archive`. Run `python3 scripts/aios/aios.py start` from this folder. A new founder should see their GitHub name, founder role and the installed release. A joining operator should see the role the owner assigned, not founder. Existing older installations follow [the reviewed 3.9 entry-adoption route](docs/INSTALL_AND_UPGRADE.md#upgrading-to-39-agentsmd-becomes-the-one-entry); do not paste over either entry file. The founder then fills in this company's `estate.yaml` registry row ([SETUP.md](SETUP.md) step 2); until its `repo` line is filled in, `python3 scripts/aios/aios.py instance check` flags it.
 
 8. **Credentials are optional and need an authorized job.** Claude Code's subscription and an API credential are different things. A first local draft needs no new API key. Before creating a key, adding a connection or accepting spend, confirm the service owner, permitted actions, payer, budget and approved custody route for that job. Follow [the existing keys lesson](docs/keys_lesson_outline.md) and its pinned standard. An alert is not an enforced spend cap. Onboarding does not authorize a purchase, new access or secret sharing. Never paste a credential value into a chat.
 
@@ -107,8 +107,10 @@ For the selected role: required tools are available · the company folder and as
 
 **Check the first useful result:** use `/context_load` and `/f6_completeness_check` only within your assigned read scope, then ask *"what do you understand about my business, and which authorized source says so?"* Compare the answer with that source and reopen the saved draft in a fresh session. A generic answer is a reason to inspect the folder, available context and actual read result; it does not diagnose a missing API key or authorize a new connection. Keep missing facts unknown and route any needed access to its owner.
 
+**Then do one real job.** [Your first-week jobs](docs/output-routing.md#your-first-week-jobs) lists five that work right after setup, with no key, connection or Evergreen access: company facts, client call prep, meeting to tasks, a short email and a one-page report. The two outputs marked **Needs Evergreen access** in [the output index](01_Creation/outputs/README.md) do not work until your company has that access.
+
 Caveman version: **right workspace + assigned role + approved installation + safe first draft + reopen it.**
 
 ---
 
-*This is your AIOS. From a fresh 3.9 install, `AGENTS.md` is yours to shape as you grow; keep `CLAUDE.md` importing it. Preserve the guardrails: secrets out of the repo, reversible by default, lean over bloated, never run skills you do not trust. Existing installations keep their instructions until the reviewed entry-adoption step is complete.*
+*This is your AIOS. From Starter 3.9 on, `AGENTS.md` is yours to shape as you grow; keep `CLAUDE.md` importing it. Preserve the guardrails: secrets out of the repo, reversible by default, lean over bloated, never run skills you do not trust. Existing installations keep their instructions until the reviewed entry-adoption step is complete.*

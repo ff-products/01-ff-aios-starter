@@ -1,8 +1,8 @@
 # Supabase and GitHub: the FF standard
 
 **Applies to:** every FF or client app that keeps its database changes in `supabase/migrations/`.
-**Decided by:** Phoenix, 2026-11-13. He connected Command OS this way first.
-**Status:** evergreen. Canonical copy: 01-ff-aios `docs/standards/SUPABASE_GITHUB.md`. This Starter copy follows it; if they differ, the 01-ff-aios copy wins.
+**Decided by:** Funnel Futurist (FF), 2026-11-13, after connecting its own app this way first.
+**Status:** evergreen. FF keeps the source copy in its own private repository. Follow this copy; a Starter release updates it.
 
 ## Why
 
@@ -19,9 +19,8 @@ So check that the repo's migrations replay from empty before connecting.
 - Apply every file in `supabase/migrations/` in order.
 - Stop at the first error.
 
-Command OS has the runner: `scripts/supabase-replay/replay.sh` in 06-ff-command-os.
-It stubs what hosted Supabase provides: its roles, `auth`, `storage` and pgvector.
-Copy it into the new repo if it has none.
+FF uses its own runner script for this, kept in a private repository. It stands in for what hosted Supabase provides: its roles, `auth`, `storage` and pgvector.
+If you cannot open it, the Supabase CLI does the same check on your computer: `supabase start`, then `supabase db reset`, which rebuilds the local database from your migrations in order. It needs Docker and touches nothing live.
 
 If the replay fails, squash to a baseline first:
 - take a schema-only dump of production (the owner's go is needed);
@@ -57,11 +56,9 @@ Supabase, then the project, then Settings, Integrations, GitHub.
 ## Step 4: add the replay check to CI
 
 CI (the automatic checks on every PR) should run the replay on any PR that touches `supabase/`.
-Command OS does this in `.github/workflows/supabase-replay.yml`.
 It catches an ordering mistake before the preview database does.
 
 ## Where this is used
 
-- Command OS (06-ff-command-os): connected 2026-11-13. The setup steps are in `docs/install/SUPABASE_GITHUB.md`.
-- The Portal's Command OS training adds a lesson from this file (Portal lane).
+- FF's own app, connected 2026-11-13.
 - Supabase design rules: open the Supabase task index (`00_system/standards/supabase/README.md`) at the Evergreen revision your company selected in `00_AIOS/evergreen.json`. If that reference is still unbound, record the dependency in the job and hold the design step.

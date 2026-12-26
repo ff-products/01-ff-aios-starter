@@ -2,6 +2,8 @@
 
 > The math behind the offer. What it costs to deliver, what you need to charge, and when it scales.
 
+> **This is the blank worksheet.** Save your filled-in copy beside it as `offer_economics.md`. `/f6_completeness_check` skips this file, so answers written here are not counted.
+
 ---
 
 ## Unit Economics

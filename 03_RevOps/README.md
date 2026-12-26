@@ -7,7 +7,7 @@ Start at [the instance router](../00_AIOS/routing.md). This folder holds the com
 | `site/`, `funnels/` | Site pages, funnel definitions and the status page. |
 | `crm/`, `automations/` | CRM configuration notes and automation descriptions (no credentials). |
 | `sales/` | Sales process and scripts the company uses. |
-| [`customer_journey/`](customer_journey/README.md) | The journey map, 90-day activation roadmap, timeline, touchpoints and success metrics. |
-| `audits/`, `reports/`, [`records/`](records/README.md) | Audit outputs, recurring reports and operating records. |
+| [`customer_journey/`](customer_journey/README.md) | The journey map, 90-day activation roadmap, timeline, touchpoints, success metrics and [client call prep](customer_journey/client_call_prep/README.md). |
+| `audits/`, `reports/`, [`records/`](records/README.md) | Audit outputs, reports ([how to make a one-page report](reports/README.md)) and operating records. |
 
 Provider accounts stay the system of record; this folder holds configuration references and context.

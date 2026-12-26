@@ -146,7 +146,7 @@ python3 scripts/aios/aios.py release check-tag starter-X.Y.Z --release-id starte
 git checkout starter-X.Y.Z        # only once check-tag says the tag is the approved release
 ```
 
-Discover approval from the release record, not the newest tag, branch name or feature heading. At the reviewed source cut, the newest approved record is `starter-3.9.0`; the 3.10 source notes are not an approved 3.10 release. See [Getting Started step 6](../GETTING_STARTED.md#the-critical-path-do-these-in-order) for the concrete 3.9 example.
+Discover approval from the release record, not the newest tag, branch name or feature heading. See [Getting Started step 6](../GETTING_STARTED.md#the-critical-path-do-these-in-order) for the same commands with a real release name filled in.
 
 `check-tag` proves both halves: the record at the tag is approved and pinned, and every
 package file at the tag is byte-identical to the pin. If it refuses, don't install from the
@@ -235,7 +235,7 @@ with a workspace that looks fine and quietly does half its job.
 
 ### Delegated install with approved Starter 3.6.0
 
-Verify the approved tag `starter-3.6.0` and its [release record](https://github.com/funnel-futurist/01-ff-aios-starter/blob/cb082f454eb02575faac82500d6fead215d18de9/releases/starter-3.6.0.json). The record pins the 196-file payload at `2683816b1fa23cdf57d4d85356b27781b5e91e86`. Follow the [exact-release checks](#getting-an-exact-release) before installation.
+Verify the approved tag `starter-3.6.0` and its [release record](https://github.com/ff-products/01-ff-aios-starter/blob/cb082f454eb02575faac82500d6fead215d18de9/releases/starter-3.6.0.json). The record pins the 196-file payload at `2683816b1fa23cdf57d4d85356b27781b5e91e86`. Follow the [exact-release checks](#getting-an-exact-release) before installation.
 
 Use the verified 3.6.0 installer only with the requesting company’s current install grant and required credential references. Keep the 3.5.0 checkout on its own installer. Later releases require their own verified record and applicable approvals.
 
@@ -322,8 +322,8 @@ grant or impersonate the founder to recover it.
 
 ### Core Bridge thin client (removed)
 
-Core Bridge was deleted (03a #241, 2026-12-04). Starter source after `starter-3.7.0` no longer contains `.aios/core_bridge/` or the optional `FF_CORE_KEY`. The next approved release carries that removal. There is no endpoint to call.
-FF's methods are read live from FF Evergreen Intelligence through your existing GitHub integration, as [decision 0002](decisions/0002-hosted-core-thin-client-deprecated.md) describes.
+Core Bridge was deleted on 2026-12-04. Starter source after `starter-3.7.0` no longer contains `.aios/core_bridge/` or the optional `FF_CORE_KEY`. Every approved release from 3.8.0 on carries that removal. There is no endpoint to call.
+If your company has Evergreen access, your assistant reads FF's methods from that private repository through your existing GitHub integration, as [decision 0002](decisions/0002-hosted-core-thin-client-deprecated.md) describes.
 If your workspace has a client-owned `.aios/core_bridge/instance.json` or saved reports, the installer leaves them alone. You can delete them yourself.
 
 ## Already have a workspace from "Use this template"?
@@ -814,7 +814,7 @@ paths to `instance_owned`. It changes only installer metadata at the same approv
 installed release. It never writes, deletes or moves those company files. It accepts
 no additions to adoption, no exclusions instead of ownership, no release/version
 change and no new access or credential configuration. Ordinary upgrade/verify
-guards are unchanged. This is not an approved3.9 upgrade or a new release.
+guards are unchanged. This is not an approved 3.9 upgrade or a new release.
 
 First prepare the exact plan through the existing protected source-review route;
 keep every current company edit and the original record. Use the installed release's

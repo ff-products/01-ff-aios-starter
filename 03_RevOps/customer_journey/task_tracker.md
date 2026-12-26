@@ -31,4 +31,7 @@
 - **VA:** Update task status at end of day before writing the daily handoff.
 - **Founder:** Review when you open the repo. Move approved items to Completed.
 - **Both:** Add new tasks as they come up. Keep descriptions short, one line per task.
+- **Not started yet?** Put the task in Up Next, with its date in Depends On, for example `Due 2026-12-28`. Move it to Active when work starts.
+- **Status words:** Active takes only In Progress, Blocked or In Review. Priority takes only High, Medium or Low, or stays empty. The status page refuses anything else.
+- **From a meeting:** follow [meeting to tasks](../../02_Team_Ops/routines/meeting_notes/README.md).
 - **Rule:** If a task is blocked for more than 24 hours, it goes in the daily handoff as "Blocked, needs your input."

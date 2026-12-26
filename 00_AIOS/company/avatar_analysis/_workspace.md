@@ -2,6 +2,8 @@
 
 > Your ideal client profile. This is who we're talking to in every piece of copy, every ad, every funnel.
 
+> **This is the blank worksheet.** Save your filled-in copy beside it as `avatar_analysis.md`. `/f6_completeness_check` skips this file, so answers written here are not counted.
+
 ---
 
 ## Primary Avatar

@@ -4,6 +4,8 @@
 
 > Works two ways: **standalone** (you own and run your AIOS yourself) or **agency-managed** (an agency like Funnel Futurist set it up with you). Where this says "your agency," that means them, or you if you're solo.
 
+> **This is the blank worksheet.** Save your filled-in copy beside it as `profile_snapshot.md`. `/f6_completeness_check` skips this file, so answers written here are not counted.
+
 ---
 
 ## Business Overview

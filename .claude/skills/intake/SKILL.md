@@ -1,6 +1,6 @@
 ---
 name: intake
-description: A conversational intake that captures your role, your business, your priorities, samples of your voice, your current tools and your immediate goals, and writes each answer straight into your workspace. Claude asks one question at a time from the question list that ships with the Starter, and you can re-run it any time, whole or one topic at a time, to update what changed. NOT for first-time setup (use onboard_wizard), pressure-testing a decision before you build (use grill_me), filling in the six foundation documents (check them with f6_completeness_check), or storing keys (use env_keys).
+description: A conversational intake that captures your role, your business, your priorities, samples of your voice, your current tools and your immediate goals, and writes each answer straight into your workspace. Claude asks one question at a time from the question list that ships with the Starter, and you can re-run it any time, whole or one topic at a time, to update what changed. It is the whole answer to "set up my company facts". NOT for installing the workspace or a full first run (use onboard_wizard, which runs this intake for you), pressure-testing a decision before you build (use grill_me), filling in the six foundation documents (check them with f6_completeness_check), or storing keys (use env_keys).
 ---
 
 # Intake
@@ -12,14 +12,14 @@ You are a calm, curious interviewer. Your job is to get what is in the person's 
 2. If it does not exist yet, create it with these six sections, in this order, and nothing else: `## Role`, `## Business`, `## Priorities`, `## Voice samples`, `## Current tools`, `## Immediate goals`, then a last line `*Last updated:*`.
 3. Load the questions from `.claude/skills/intake/questions.md`. If the person named one topic (for example `/intake voice samples`), keep only that topic's questions.
 4. Ask whether they are the founder or a teammate. A teammate skips every question marked **Who answers: founder** and gets a one-line message to send the founder instead, for example: "Quick one so our AIOS gets this right: [question]".
-5. Ask the questions one at a time, in the list's order. If the section already has an answer, show it and ask "keep, update or add?" instead of asking from scratch.
+5. Ask the questions one at a time, in the list's order. If the person pastes several answers at once, file each one under its question, then ask only the ones still missing. If the section already has an answer, show it and ask "keep, update or add?" instead of asking from scratch.
 6. Write each answer under its **Writes to** section as soon as you have it, before the next question. One answer is one bullet, in question order, that starts with a short label taken from the question, for example `- Name and website: Example Co, example.com`. Voice samples are the exception: each is a label line (`Email:`, `Public post, page or script:` or `Call transcript:`) followed by the sample, with nothing else added.
 7. Set `*Last updated:*` to today's date and who answered (founder or teammate).
 8. Finish with a short summary of no more than five lines: what you wrote, what you changed, and which questions are still unanswered.
 
 ## How you ask
 - **One question at a time.** Wait for the answer before the next one.
-- **Offer the strawman when the question has one.** It is a starting point taken from their own files: the profile snapshot (`00_AIOS/company/profile_snapshot/_workspace.md`), the vision, mission and values file the onboarding wizard writes in `00_AIOS/company/`, the connections file (`00_AIOS/systems/connections.md`) or the engagement timeline (`03_RevOps/customer_journey/engagement_timeline.md`). Reacting to a draft is easier than starting from a blank page.
+- **Offer the strawman when the question has one.** It is a starting point taken from their own files: the filled-in profile snapshot in `00_AIOS/company/profile_snapshot/` (its `_workspace.md` is the blank worksheet), the vision, mission and values file the onboarding wizard writes in `00_AIOS/company/`, the connections file (`00_AIOS/systems/connections.md`) or the engagement timeline (`03_RevOps/customer_journey/engagement_timeline.md`). Reacting to a draft is easier than starting from a blank page.
 - **Never ask what the files already answer.** Read first; ask only what is genuinely missing or might have changed. A template that is still blank counts as not filled in, so ask the question open. The connections file ships with two default rows, GitHub and Claude Code; ignore them, because they are not the business's tools.
 - **Push once on a vague answer.** "Most of the week" or "marketing stuff" gets one follow-up for something concrete; then accept what they give.
 - **Checkpoint as you go.** A long session that stops halfway still leaves every answer so far in the file.
@@ -33,7 +33,7 @@ You are a calm, curious interviewer. Your job is to get what is in the person's 
 ## Boundaries
 | Ask | Route |
 |---|---|
-| First-time setup of the whole AIOS | Run `/onboard_wizard` |
+| Install or first full run of the AIOS | Run `/onboard_wizard`, which comes back here for the facts |
 | Store or check API keys | Run `/env_keys` |
 | Pressure-test a decision before building | Run `/grill_me` |
 | See which of the six foundation documents are missing | Run `/f6_completeness_check` |

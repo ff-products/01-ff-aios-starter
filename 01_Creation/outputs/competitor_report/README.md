@@ -1,5 +1,7 @@
 # Competitor report for a private Google Doc
 
+> **Needs Evergreen access** for the Copy and Creation methods, and an approved way for your assistant to write a Google Doc. Without both, stop after step 1 or make a [one-page report](../../../03_RevOps/reports/README.md) instead.
+
 Owner: the existing offer/research owner. Copy owns the argument; Creation owns document production. The receiver is the named authorized client reviewer in the existing job. A missing destination or reader identity is a hold, never permission to create or share a substitute.
 
 ## Ordered outputs
@@ -8,7 +10,7 @@ Owner: the existing offer/research owner. Copy owns the argument; Creation owns 
 2. **Report copy:** turn those findings into a supported decision, trade-off and next test. Keep source evidence and inference distinct. Follow the company's approved Copy production sequence via the [company router](../../../00_AIOS/routing.md#choose-the-shared-brain): identify the mode, complete its pre-draft load, write and score the copy, then run its ordered QC stack before handoff. This is the maintained gate, not a second report-writing method. Keep its required company truth, voice and claim sources; missing access or inputs holds drafting. Do not invent results or copy competitor language.
 3. **Private document and receiving receipt:** use the company's authorized document-production adapter. Preserve the report source, document revision, readable headings, material-claim links and reviewer result. Open the exact native Google Doc under the intended authorized receiver before claiming delivery. A local Markdown, HTML, PDF or DOCX is a draft artifact, not that receipt.
 
-The [pinned Creation level gate](https://github.com/funnel-futurist/ff-creation-system/blob/1a61a09ab8b383de17236072a33450d738d0c97c/sources/installation/.claude/skills/document-production-router/SKILL.md#level-gates) requires Level 1 writing approval before Level 2 visual production. This is source evidence at FF's configured internal release, not permission for a generic Starter or a new release pin. FF resolves that adapter from its existing release lock; other instances must resolve their own approved production configuration. No Copy or Creation read entitlement follows from these links.
+The person who approves the words does so before anyone starts on the design. Your company uses its own approved way to produce the document. This page gives no access to a Copy or Creation method.
 
 ## Inputs and dependencies
 

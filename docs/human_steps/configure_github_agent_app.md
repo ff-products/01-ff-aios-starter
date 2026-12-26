@@ -6,7 +6,7 @@ The company owns one private AIOS repository. Connect the company's own assistan
 
 **Who acts:** the account or organization owner for provider consent and any installation choices that require them. An authorized operator can prepare the setup and perform available readbacks.
 
-1. Identify the assistant identity, the private company repository and the actual Evergreen source. The [Evergreen reference](../../00_AIOS/evergreen.json) begins planned and unverified.
+1. Identify the assistant identity, the private company repository and the actual Evergreen source. The [Evergreen reference](../../00_AIOS/evergreen.json) names a pinned source, and your access begins unverified.
 2. Follow the assistant provider's supported connection flow. Select the intended repositories and review its requested access. Do not claim capabilities from another assistant's connection.
 3. Verify a private AIOS read. If the agreed work includes PRs, prove that capability through an authorized bounded company change.
 4. Separately verify the authorized Evergreen method read at an exact commit. Evergreen remains Read-only. If the provider route cannot preserve the required boundary, report that limitation and prepare a supported scoped route; do not broaden access silently.

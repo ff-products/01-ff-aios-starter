@@ -10,7 +10,7 @@ The Starter supplies the structure and tools. You and your team supply the busin
 
 1. **Install an approved release into an empty private repository.** You need git, Python 3, Node.js and the GitHub CLI. [GETTING_STARTED.md](GETTING_STARTED.md) steps 3 to 7 cover account creation, the repository and installation. Use the release installer rather than GitHub's green “Use this template” button: that button copies mutable `main`, without the installer's release and founder checks.
 2. **Open your workspace in Claude Code and run `/onboard_wizard`.** It walks through setup, team access and your business context, then hands off to `/intake`. An operator joining later runs it too. Codex reads the managed `AGENTS.md`; the [install guide](docs/INSTALL_AND_UPGRADE.md) explains which instructions an upgrade replaces and which stay yours.
-3. **Give it one real job.** “Help me plan this week,” “Draft this email in my voice,” or “What did we decide about pricing?” Check the result and keep the useful context. You can start with incomplete answers and add detail as you work.
+3. **Give it one real job.** Say “set up my company facts,” “prepare my client call,” “turn this meeting into tasks,” “write a short email” or “make a one-page report.” [Your first-week jobs](docs/output-routing.md#your-first-week-jobs) shows where each result is saved and who gets it. None of the five needs Evergreen access. Check the result and keep the useful context. You can start with incomplete answers and add detail as you work.
 
 For a first install, upgrade or rollback, follow [Install and upgrade](docs/INSTALL_AND_UPGRADE.md). Copying this repository's current branch is not an approved-release install.
 
@@ -18,7 +18,7 @@ For a first install, upgrade or rollback, follow [Install and upgrade](docs/INST
 
 A **company instance** is one private, company-owned AIOS repository. Its folders hold company context, people, projects, configuration, work and evidence. Delegation, commercial operations and Attention are domains inside that workspace. They do not require separate instance repositories.
 
-**FF's private Evergreen repository (shared with entitled clients)** is the planned shared source for five reusable brains. It holds methods, skills, jobs, operating instructions and quality controls. An authorized assistant reads the needed method, applies it to private company context and writes the result into this AIOS. Evergreen does not receive that private context.
+**FF's private Evergreen repository (shared with entitled clients)** is the shared source for reusable methods, and a client can read it only after Funnel Futurist grants access. It holds methods, skills, jobs, operating instructions and quality controls. An authorized assistant reads the needed method, applies it to private company context and writes the result into this AIOS. Evergreen does not receive that private context.
 
 | Brain | Owns the reusable method for | Typical company home |
 |---|---|---|
@@ -27,20 +27,21 @@ A **company instance** is one private, company-owned AIOS repository. Its folder
 | AI-Augmented Team | Hiring, delegation, operator development, SOPs and jobs | `02_Team_Ops/` and `05_Jobs/` |
 | Profit OS | Capture, conversion, close, commercial handoff and revenue operations | `03_RevOps/` |
 | Attention | The authentic authority flywheel, distribution, publishing and performance | `04_Attention/` |
+| Development | Building and checking software | The repository that owns the software |
 
-The five brains describe who owns a method. The seven workspace folders describe where this company's work lives. [Workspace routing](00_AIOS/routing.md) joins those two maps.
+The six brains describe who owns a method. The seven workspace folders describe where this company's work lives. [Workspace routing](00_AIOS/routing.md) joins those two maps.
 
 A separate deployed application or restricted data store can retain its existing home where there is a concrete deployment or access requirement. Record that dependency instead of inventing another instance.
 
 ### Read shared methods and keep company work private
 
-The [Evergreen reference](00_AIOS/evergreen.json) starts **planned and unverified**. Its candidate repository and entry paths are a target structure, not a working connection. Confirm the actual published repository, access and method paths before using it. The [read contract](docs/architecture/evergreen_aios.md) explains the setup and evidence.
+The [Evergreen reference](00_AIOS/evergreen.json) names a source and a revision, but your company starts with **no access and no methods granted** (`entitled_methods` is empty). The repository is private, so its links show “not found” until access is granted. Confirm the actual published repository, access and method paths before using it. The [read contract](docs/architecture/evergreen_aios.md) explains the setup and evidence.
 
 For new work, resolve the current method to an exact commit, read it and record that commit in the output's provenance. A running task keeps the revision it started with. Executable integrations that could break an existing workflow stay pinned and change through reviewed PRs.
 
 Entitlement and GitHub Read access are separate records. Read access applies to the repository, including its readable folders and history; branches do not create private customer tiers. The client's agreement governs access and continuity. This Starter grants no entitlement.
 
-**Core Bridge is removed.** FF runs no Core service, and Starter source no longer contains the Core thin client or `FF_CORE_KEY` (03a #241, 2026-12-04; this supersedes the compatibility note in [decision 0002](docs/decisions/0002-hosted-core-thin-client-deprecated.md)).
+**Core Bridge is removed.** FF runs no Core service, and Starter source no longer contains the Core thin client or `FF_CORE_KEY` (2026-12-04; this supersedes the compatibility note in [decision 0002](docs/decisions/0002-hosted-core-thin-client-deprecated.md)).
 
 If Evergreen is unavailable, continue work that can be completed from authorized company context. State which method read is unavailable. Do not claim to have used the latest method, silently invent it or treat a cached revision as current.
 

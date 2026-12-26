@@ -66,7 +66,11 @@ The upgrade itself runs from an up-to-date clone of the Starter, pointed at this
 because the releases and their pinned commits live there, not here:
 
 ```bash
-cd ../01-ff-aios-starter && git pull
+cd ../01-ff-aios-starter
+git fetch --tags origin      # not `git pull`: this clone sits on a release tag, where pull refuses
+python3 scripts/aios/aios.py release check-tag <next> --release-id <next>
+git checkout <next>          # only once check-tag passes
+python3 scripts/aios/aios.py upgrade --release releases/<next>.json --target <this workspace> --dry-run   # shows the changes
 python3 scripts/aios/aios.py upgrade --release releases/<next>.json --target <this workspace>
 ```
 

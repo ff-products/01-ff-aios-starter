@@ -3,7 +3,9 @@
 This is **your AI operating system**, your business's second brain. You own it and you shape it. This file (`AGENTS.md`) is your constitution and the single entry every AI tool reads: Codex and other tools read it natively, and Claude Code loads it through the one-line `CLAUDE.md` pointer. It loads into every session, so keep it lean and make it yours.
 
 ## Start here (first run)
-Run **`/onboard_wizard`**, it walks you through setup (your tool, this repo, your keys, inviting your team), captures your vision / mission / values, and gets you operating. A new teammate joining later runs it too.
+Run **`/onboard_wizard`**, it walks you through setup (your tool, this repo, your keys, inviting your team), captures your vision / mission / values, and gets you operating. It runs `/intake` for you to save the company facts. A new teammate joining later runs it too.
+
+Then ask for another of [your first-week jobs](docs/output-routing.md#your-first-week-jobs): client call prep, meeting to tasks, a short email or a one-page report. They work with this workspace alone.
 
 ## This file is yours to shape
 Edit this `AGENTS.md` freely as your business and workflow evolve, it's your brain, not a cage. Put your identity, your priorities, and a map to where things live. Keep it **lean** (a map, not a manual, detail belongs in your folders and skills). The only thing we ask: follow the best practices below.
@@ -35,7 +37,7 @@ Before asking a new person (founder or operator) to make a workflow decision, ex
 
 This private repository is the company's AIOS instance. Company-specific delegation, commercial systems, Attention work and recurring-job configuration live in its domain folders. Use existing external stores only where an actual deployment or data-access boundary requires them.
 
-FF's six reusable domains (Copy, Creation, AI-Augmented Team, Profit, Attention and Development) live in the Evergreen repository. For a method task, read `00_AIOS/routing.md`, then the [Evergreen contract](docs/architecture/evergreen_aios.md) and the company-owned `00_AIOS/evergreen.json`. That reference starts unverified. Confirm the actual source and read access, resolve the method to an exact commit and record its revision with the private output. Use only the company's permitted inputs. Do not send them to shared intelligence.
+Funnel Futurist (FF) publishes this Starter. Its shared methods for Copy, Creation, AI-Augmented Team, Profit, Attention and Development live in FF's private Evergreen repository, which opens only for companies FF has given access. Without that access, use the local routes in this workspace. For a task that needs a shared method, read `00_AIOS/routing.md`, then the [Evergreen contract](docs/architecture/evergreen_aios.md) and the company-owned `00_AIOS/evergreen.json`. That reference starts with no access granted. Confirm the actual source and read access, resolve the method to an exact commit and record its revision with the private output. Use only the company's permitted inputs. Do not send them to shared intelligence.
 
 Read access to Evergreen does not grant write access. Do not set up the deprecated hosted Core or create another instance repository to finish ordinary company work. When the source cannot be read, report the missing method and keep working on independent tasks; never label an old or unread method current. Secrets stay outside committed context.
 

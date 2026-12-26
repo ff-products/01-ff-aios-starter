@@ -44,7 +44,7 @@
   "entitled_methods": [],
   "entitlement_decision": {
     "status": "undecided",
-    "owner": "Phoenix (Evergreen release and Starter entitlement owner)",
+    "owner": "Funnel Futurist",
     "rule": "List Evergreen method IDs only, each with its version and a blank binding path under 00_AIOS/bindings/. Never FF client or configuration data."
   },
   "skills": []
