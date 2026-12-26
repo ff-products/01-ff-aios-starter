@@ -49,20 +49,20 @@ Open the installed company folder in your assistant. Read `AGENTS.md` first. Con
    cd 01-ff-aios-starter
    git tag --list 'starter-*' --sort=-version:refname
    ```
-   In this **Starter folder**, open `releases/` and find the newest version whose record says `"status": "approved"`. Match its `release_id`, version and tag. A tag or a newer source feature is not approval. The lines below use `starter-3.10.0`. If `releases/` shows a newer approved record, or your owner assigns a different approved release, put that release's name in every line below that says `starter-3.10.0`, and use its matching record and tag throughout [the install guide](docs/INSTALL_AND_UPGRADE.md#getting-an-exact-release). Do not install a draft, superseded release or mutable `main`.
+   In this **Starter folder**, open `releases/` and find the newest version whose record says `"status": "approved"`. Match its `release_id`, version and tag. A tag or a newer source feature is not approval. The lines below use `starter-3.11.0`. If `releases/` shows a newer approved record, or your owner assigns a different approved release, put that release's name in every line below that says `starter-3.11.0`, and use its matching record and tag throughout [the install guide](docs/INSTALL_AND_UPGRADE.md#getting-an-exact-release). Do not install a draft, superseded release or mutable `main`.
 
    Still in the Starter folder, check the approved tag:
    ```sh
-   python3 scripts/aios/aios.py release check-tag starter-3.10.0 --release-id starter-3.10.0
+   python3 scripts/aios/aios.py release check-tag starter-3.11.0 --release-id starter-3.11.0
    ```
    Stop if it refuses. Only after it passes:
    ```sh
-   git checkout starter-3.10.0
+   git checkout starter-3.11.0
    ```
    Follow [Your organization config](docs/INSTALL_AND_UPGRADE.md#your-organization-config) and save `my-org.json` in this Starter folder. It names the actual target repository and the founder's real assigned GitHub identity. Credential references are not secret values. An operator cannot self-assign founder; a delegated installation needs its separately approved route.
    Run the installation line by itself. If it refuses, stop; do not continue to the target commands.
    ```sh
-   python3 scripts/aios/aios.py install --release releases/starter-3.10.0.json --target ../my-aios --config my-org.json
+   python3 scripts/aios/aios.py install --release releases/starter-3.11.0.json --target ../my-aios --config my-org.json
    ```
    After a successful install, change to the target and check it:
    ```sh
