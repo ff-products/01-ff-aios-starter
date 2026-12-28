@@ -27,3 +27,16 @@ Read applicable approved company defaults once. Ask once for missing job inputs 
 When preparing a README, output guide or technical procedure, use `00_system/standards/readme-and-output-presentation.md` from the company's authorized exact Evergreen revision. If the standard or read access is unavailable at that revision, record the dependency for that step and use the existing approved local routes for independent work.
 
 Grade the actual artifact against its output README and verify its intended destination. State source, fictional rehearsal, installation, real use and receiver acceptance separately. Keep old IDs while callers migrate. Missing rights, access, consent, provider approval or budget stops the affected action. This instruction grants none of them.
+
+### Requests that need a shared method
+
+Choose one row. For Evergreen work, check the company’s selection in [evergreen.json](../00_AIOS/evergreen.json) and verify read access at the approved commit. The paths below start at the Evergreen root. Use the company’s approved revision even when the Evergreen output guide points to an older example.
+
+| Request | What to open | What to return in this workspace |
+|---|---|---|
+| Does the next page keep the promise? Where does the buying journey break? | Open `00_system/outputs/audits/README.md`. Choose Throughline for the promise or Deep Audit for the journey. Follow the selected contract’s evidence and human review requirements. | Save findings in `03_RevOps/audits/`. Keep the light check internal. If Throughline scoring is blocked, return an unscored promise check only when the selected contract permits it. |
+| Prepare a short video for one prospect | In `01_copy_brain/outputs/README.md`, choose “Short video for one lead” and follow its method. | Save the script and review notes in `01_Creation/outputs/copy/`. Keep recipient details and the recording in the private job. Stop before outreach. |
+| Trace one buyer or identify what limits profit | In `04_profit_os/outputs/README.md`, choose “buyer trace sheet” or “finding the real limit”. Load only the selected method and its required inputs. | Save the analysis in `03_RevOps/reports/`. Label candidate methods, assumptions and unknowns. |
+| Teach unit economics | Use the approved lesson revision and prerequisites from the private job. Ask the training owner for anything missing. An economics outline or calculation cannot substitute for a lesson. | Save the learning plan in `02_Team_Ops/onboarding/`. Keep unapproved material out of learner delivery. |
+
+If a required page, method or permission is missing, name the gap and pause that step. Continue independent local work. Do not switch revisions, copy private methods, send messages, publish or enroll anyone through these routes.
