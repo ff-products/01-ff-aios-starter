@@ -6,6 +6,8 @@ This private repository is one company's instance. First identify the business o
 
 For company facts, client call prep, meeting to tasks, a short email or a one-page report, use [your first-week jobs](../docs/output-routing.md#your-first-week-jobs). For any other output, read the rest of that page, then the [production output index](../01_Creation/README.md) for a competitor report or a clarity review. Keep company defaults here and follow the existing output owner for other domains.
 
+For an audit, a personal sales video, a buyer trace, a profit constraint or a unit economics lesson, use [the shared-method routes](../docs/output-routing.md#requests-that-need-a-shared-method). Follow the company’s approved selection and keep its local overrides.
+
 ## Choose the company home
 
 | A request about... | Authoritative company home |
