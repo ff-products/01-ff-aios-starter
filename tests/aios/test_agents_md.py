@@ -154,3 +154,25 @@ class Transition(harness.Sandbox):
         self.assertEqual(read("AGENTS.md", self.target), text)
         self.install.rollback(self.target)
         self.assertEqual(read("AGENTS.md", self.target), text)
+
+
+import test_adopt_existing_3_1 as adoption
+
+
+class AdoptedTransition(adoption.Existing):
+    def test_earlier_adoption_cannot_upgrade_without_an_owner_entry(self):
+        self.write_plan(dict(adoption.PLAN, exclude=adoption.PLAN["exclude"] + ["AGENTS.md"]))
+        self.commit("owner supplies the root entry")
+        self.adopt()
+        self.commit("record the earlier adoption")
+        os.rename(os.path.join(self.target, "CLAUDE.md"), os.path.join(self.target, "owner-history.txt"))
+        self.commit("preserve legacy instructions")
+        spec = dict(harness.PACKAGE_SPEC, zero_skill_workspace=True,
+                    seed=harness.PACKAGE_SPEC["seed"] + ["AGENTS.md"],
+                    exclude=harness.PACKAGE_SPEC["exclude"] + ["CLAUDE.md", ".claude/skills/**"])
+        rev = harness.bump_source(self.source, {"AGENTS.md": read("AGENTS.md"),
+                                                "release/package_spec.json": json.dumps(spec)})
+        incoming = harness.approve(harness.build_manifest(self.source, rev, "3.1.0"))
+        for action in (adoption.install_mod.upgrade_plan, adoption.install_mod.upgrade):
+            error = self.refuses_unchanged(action, self.target, incoming, self.source)
+            self.assertIn("owner's AGENTS.md", str(error))

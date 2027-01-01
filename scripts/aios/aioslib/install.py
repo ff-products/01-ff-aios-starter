@@ -1684,7 +1684,7 @@ def _upgrade_preflight(target, manifest, source_repo, aios_lookup=None):
 
     release_mod.require_consumable(manifest, source_repo, aios_lookup)
     manifest = dict(manifest)
-    _check_workspace_entry(target, manifest, source_repo)
+    _check_workspace_entry(target, manifest, source_repo, adopting="adoption" in record)
     manifest.pop("_adoption", None)  # only ever set below, in this process, never read from a file
     # Adopted or not is read from git history, never only from the committed record a pull request can
     # edit: an adopted record that lost its adoption would get the plain upgrade, and a plain one that
