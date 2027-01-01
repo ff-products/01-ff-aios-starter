@@ -184,6 +184,7 @@ mk_gh acme-va
 aios start --target "$TARGET" > "$WORK/start_operator.txt" 2>&1
 expect_code 0 $? "operator enters the operator lane"
 grep -q "role:      operator" "$WORK/start_operator.txt" && ok "resolved as operator" || bad "role wrong"
+if grep -q 'Start at AGENTS.md. Check the authorized Evergreen source first.' "$WORK/start_operator.txt" && ! grep -Eq '^[[:space:]]*/[a-z]|your moves:' "$WORK/start_operator.txt"; then ok "no obsolete menu"; else bad "obsolete operator menu"; fi
 aios start --target "$TARGET" --entry founder >/dev/null 2>"$WORK/start_denied.txt"
 expect_code 3 $? "operator refused the founder lane"
 sed 's/^/    /' "$WORK/start_denied.txt"
@@ -210,6 +211,9 @@ mk_gh acme-va
 hook_event Edit .aios/config.json | run_hook > "$WORK/hook_operator.json" 2>&1
 grep -q '"permissionDecision": "deny"' "$WORK/hook_operator.json" \
   && ok "operator's edit to the people map is refused" || bad "operator edited the people map"
+hook_event Edit AGENTS.md | run_hook > "$WORK/hook_operator_entry.json" 2>&1
+grep -q '"permissionDecision": "deny"' "$WORK/hook_operator_entry.json" \
+  && ok "operator cannot change the protected workspace entry" || bad "entry protection missing"
 hook_event Write 01_Creation/outputs/draft.md | run_hook > "$WORK/hook_operator_ok.json" 2>&1
 [ ! -s "$WORK/hook_operator_ok.json" ] && ok "operator's ordinary work is untouched" \
   || bad "the hook got in the way of ordinary work"
@@ -218,18 +222,35 @@ hook_event Edit .aios/config.json | run_hook > "$WORK/hook_founder.json" 2>&1
 [ ! -s "$WORK/hook_founder.json" ] && ok "founder may change it, straight after the operator (no stale cached role)" \
   || bad "founder was refused - the operator's cached login outlived the switch"
 
-step "2.6.1: the document skills come from Anthropic, not from a copy"
-for s in docx pdf pptx xlsx; do
-  [ -e "$TARGET/.claude/skills/$s" ] && bad "a copy of Anthropic's $s skill shipped"
+hook_event Edit AGENTS.md | run_hook > "$WORK/hook_founder_entry.json" 2>&1
+[ ! -s "$WORK/hook_founder_entry.json" ] && ok "owner can maintain the workspace entry" || bad "owner was refused"
+step "one entry in the installed workspace"
+[ -f "$TARGET/AGENTS.md" ] && ok "entry present" || bad "entry absent"
+for p in CLAUDE.md GEMINI.md .claude/skills .agents/skills 00_AIOS/routing.md docs/output-routing.md docs/UNSTUCK_PROTOCOL.md; do
+  [ ! -e "$TARGET/$p" ] && ok "absent $p" || bad "unexpected $p"
 done
-ok "no copy of Anthropic's document skills landed"
-grep -q 'document-skills@anthropic-agent-skills' "$TARGET/.claude/settings.json" \
-  && ok "installed settings enable Anthropic's document-skills plugin" || bad "plugin not declared"
+if grep -q 'document-skills@' "$TARGET/.claude/settings.json"; then bad "unexpected plugin"; else ok "no document plugin"; fi
 [ -f "$TARGET/THIRD_PARTY_NOTICES.md" ] && ok "attribution shipped" || bad "no third-party notice"
-
-step "the operator does real work (this is the state that must survive)"
+if python3 - "$TARGET" <<'ENTRY'
+from pathlib import Path
+import sys,json,re
+d=Path(sys.argv[1]).resolve()
+assert [p for p in d.rglob('*') if p.name.lower() in ['agents.md','skill.md','gemini.md','claude.md']]==[d/'AGENTS.md']
+assert 'Evergreen' in (d/'AGENTS.md').read_text()
+for p in d.rglob('README.md'):
+    match=re.search(r'\[AGENTS.md\]\(([^)]+)',p.read_text())
+    assert match and (p.parent/match[1]).resolve()==d/'AGENTS.md',p
+assert not (d/'00_AIOS/evergreen.json').exists()
+assert 'GitHub App' in (d/'AGENTS.md').read_text()
+assert 'funnel-futurist/ff-evergreen-intelligence' in (d/'AGENTS.md').read_text()
+assert not any(x in p.read_text() for p in [d/'AGENTS.md',d/'SETUP.md',*d.rglob('README.md')] for x in ('entitled_methods','evergreen.json','method_overrides'))
+assert json.loads((d/'.template_version.json').read_text())['skill_count']==0
+print('Checked',len(list(d.rglob('README.md'))),'installed reading paths')
+ENTRY
+then ok "single entry without hidden methods or local allowlist"; else bad "bad installed entry or access"; fi
+step "exercise owner edits"
 mk_gh acme-founder
-printf '# Your AIOS\n\nMY OWN CONSTITUTION, edited by the founder.\n' > "$TARGET/CLAUDE.md"
+printf '# Your AIOS\n\nMY OWN CONSTITUTION, edited by the founder.\n' > "$TARGET/AGENTS.md"
 mkdir -p "$TARGET/01_Creation/outputs/copy"
 printf 'my real deliverable\n' > "$TARGET/01_Creation/outputs/copy/launch_email.md"
 printf '# my market\nreal notes\n' > "$TARGET/00_AIOS/company/market_analysis/_workspace.md"
@@ -245,9 +266,9 @@ echo "  state fingerprint: ${STATE_BEFORE%% *}"
 
 step "build 9.1.0 with a real content change"
 printf '\n<!-- shipped in 9.1.0 -->\n' >> "$SRC/START_HERE.md"
-mkdir -p "$SRC/.claude/skills/shipped_in_910"
+mkdir -p "$SRC/docs/shipped_in_910"
 printf -- '---\nname: shipped_in_910\ndescription: added by the upgrade\n---\n# new\n' \
-  > "$SRC/.claude/skills/shipped_in_910/SKILL.md"
+  > "$SRC/docs/shipped_in_910/check.md"
 # Deterministically plant python bytecode and force it past .gitignore, so what is under
 # test is the package spec's exclusion rather than the platform's bytecode behaviour.
 mkdir -p "$SRC/scripts/aios/aioslib/__pycache__"
@@ -328,9 +349,9 @@ aios verify --target "$TARGET" >/dev/null 2>&1
 expect_code 0 $? "readback verify after upgrade"
 grep -q "shipped in 9.1.0" "$TARGET/START_HERE.md" && ok "managed file really changed" \
   || bad "managed file did not change"
-[ -f "$TARGET/.claude/skills/shipped_in_910/SKILL.md" ] && ok "new managed file arrived" \
+[ -f "$TARGET/docs/shipped_in_910/check.md" ] && ok "new managed file arrived" \
   || bad "new managed file missing"
-grep -q "MY OWN CONSTITUTION" "$TARGET/CLAUDE.md" && ok "seed file untouched" \
+grep -q "MY OWN CONSTITUTION" "$TARGET/AGENTS.md" && ok "seed file untouched" \
   || bad "SEED FILE WAS OVERWRITTEN"
 [ "$(shasum -a 256 "$TARGET/.claude/settings.local.json" | cut -d' ' -f1)" = "$OVERRIDE_SHA" ] \
   && ok "client settings override byte-identical after upgrade" || bad "CLIENT SETTINGS OVERRIDE CHANGED BY UPGRADE"
@@ -348,9 +369,9 @@ aios verify --target "$TARGET" >/dev/null 2>&1
 expect_code 0 $? "readback verify after rollback"
 grep -q "shipped in 9.1.0" "$TARGET/START_HERE.md" && bad "rollback left new content" \
   || ok "managed file restored"
-[ -f "$TARGET/.claude/skills/shipped_in_910/SKILL.md" ] && bad "rollback left an added file" \
+[ -f "$TARGET/docs/shipped_in_910/check.md" ] && bad "rollback left an added file" \
   || ok "file added by 9.1.0 removed again"
-grep -q "MY OWN CONSTITUTION" "$TARGET/CLAUDE.md" && ok "seed survived the round trip" \
+grep -q "MY OWN CONSTITUTION" "$TARGET/AGENTS.md" && ok "seed survived the round trip" \
   || bad "SEED LOST IN ROLLBACK"
 [ "$(shasum -a 256 "$TARGET/.claude/settings.local.json" | cut -d' ' -f1)" = "$OVERRIDE_SHA" ] \
   && ok "client settings override byte-identical after rollback" || bad "CLIENT SETTINGS OVERRIDE CHANGED BY ROLLBACK"

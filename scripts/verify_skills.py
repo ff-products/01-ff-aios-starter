@@ -472,7 +472,7 @@ def check(skill_dir: pathlib.Path):
         r"(?im)^#{1,4}\s*(boundar|when not|not this skill|use instead|routing)", body)) or \
         bool(re.search(r"\|\s*(Ask|Input|Request)\s*\|\s*Skill\s*\|", body))
     r["names_sibling_skills"] = len(set(re.findall(r"`([a-z][a-z0-9_]{4,40})`", body))
-                                    & {d.name for d in SKILLS.iterdir() if d.is_dir()})
+                                    & {d.name for d in (SKILLS.iterdir() if SKILLS.is_dir() else ()) if d.is_dir()})
 
     cl = checklist_audit(body, skill_dir)
 
@@ -568,10 +568,20 @@ def main():
     ap.add_argument("--resources", action="store_true",
                     help="every Resource: link found, every DEAD one")
     a = ap.parse_args()
-
+    # A missing catalogue is expected only for an explicitly empty workspace.
     if not SKILLS.is_dir():
-        print(f"no skills directory at {SKILLS}", file=sys.stderr)
-        return 1
+        meta = REPO / ".template_version.json"
+        declared = json.loads(meta.read_text()) if meta.is_file() else {}
+        roots = (SKILLS, REPO / ".agents/skills")
+        if (a.skill or getattr(a, "family", None) or declared.get("skills") != []
+                or declared.get("skill_count") != 0 or not (REPO / "AGENTS.md").is_file()
+                or any(p.exists() or p.is_symlink() for p in roots)):
+            print("No matching skill inventory. Check the source.", file=sys.stderr)
+            return 1
+        print("[]" if a.json else "0 native skills declared and present")
+        return 0
+
+
 
     dirs = sorted(d for d in SKILLS.iterdir() if d.is_dir() and (d / "SKILL.md").exists())
     if a.skill:

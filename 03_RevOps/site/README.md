@@ -1,5 +1,8 @@
 # Site
 
+Check Evergreen first through [AGENTS.md](../../AGENTS.md). This folder holds workspace records.
+
+
 Your website or landing page lives here while it's small. Claude Code can scaffold it in this folder.
 
 **Deploy with Vercel:** import this repository, then set **Root Directory** to `03_RevOps/site`. Vercel builds and deploys this folder only, so the rest of your workspace stays private. Step by step: `docs/human_steps/connect_vercel_to_a_repo.md`.

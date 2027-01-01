@@ -33,3 +33,6 @@ node_modules/
 # Phase unlock (DW-705): the license key and delivered phase setup stay on this machine
 .aios/license_key
 .aios/phases/
+
+# Private phase setup stays on this machine.
+.aios/phase_unlock.json

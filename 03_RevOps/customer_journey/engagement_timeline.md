@@ -50,4 +50,4 @@ Calls below are common engagement types. Include the ones that apply to your set
 
 This company-owned private workspace uses an approved AIOS Starter release. Helpers receive the access agreed for setup or support. Record the actual account, release and access evidence in the existing setup record.
 
-For setup steps, see `GETTING_STARTED.md` and the `/onboard_wizard` skill as the canonical starting point.
+See [setup](../../SETUP.md) for the connection and access check.

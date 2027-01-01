@@ -1,5 +1,8 @@
 # Read a local work snapshot
 
+Check Evergreen first through [AGENTS.md](../../../AGENTS.md). This folder holds workspace records.
+
+
 This page shows a supplied projection of a learner's existing plan and work records. A projection is a display copy written by the designated Coordinator. The plan and work records remain authoritative. The page never collects records, changes their state or awards acceptance.
 
 This is an isolated local candidate. It is not included in an approved release, installed on a learner's workspace or hosted. The sample contains fictional work only.

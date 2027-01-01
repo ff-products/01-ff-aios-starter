@@ -1,5 +1,8 @@
 # Human steps
 
+Check Evergreen first through [AGENTS.md](../../AGENTS.md). This folder holds workspace records.
+
+
 One card for each thing a person has to do by hand. When Claude needs you to act, it points you to the card instead of giving a bare command. If a card is wrong, that's a defect: say where it went wrong, and it gets fixed.
 
 | Card | For |

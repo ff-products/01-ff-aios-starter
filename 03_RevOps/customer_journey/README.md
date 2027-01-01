@@ -1,5 +1,8 @@
 # Customer journey: where each Bowtie stage lives
 
+Check Evergreen first through [AGENTS.md](../../AGENTS.md). This folder holds workspace records.
+
+
 **Status: proposed.** This page says which folder in your AIOS holds the records for each Bowtie stage. The Bowtie is FF's eleven-stage customer lifecycle: four stages to win a customer, three to deliver, four to compound. This page moves no files and runs nothing.
 
 The canonical stage list, with owners and course modules, is FF's Bowtie map (`00_system/maps/bowtie.md` in FF's methods library, which needs Evergreen access). The table below is enough without it. Use its stage names in headings, file names and metric tags.

@@ -1,5 +1,8 @@
 # Brand Guide
 
+Check Evergreen first through [AGENTS.md](../../AGENTS.md). This folder holds workspace records.
+
+
 Place your brand assets here:
 
 - Logo files (PNG, SVG)

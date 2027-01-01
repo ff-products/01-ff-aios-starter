@@ -30,7 +30,11 @@ class TestFixtureGood(unittest.TestCase):
     """The known-good fixture must pass every contract check."""
 
     def setUp(self):
-        self.skill_dir = REPO / "tests/fixtures/skill_good"
+        tmp = tempfile.TemporaryDirectory(dir=REPO / "tests")
+        self.addCleanup(tmp.cleanup)
+        self.skill_dir = pathlib.Path(tmp.name) / "skill_good"
+        shutil.copytree(REPO / "tests/fixtures/skill_good", self.skill_dir)
+        (self.skill_dir / "input.fixture").rename(self.skill_dir / "SKILL.md")
 
     def test_check_passes(self):
         r = verify_skills.check(self.skill_dir)
@@ -72,7 +76,11 @@ class TestFixtureBad(unittest.TestCase):
     """The known-bad fixture must fail specific contract checks."""
 
     def setUp(self):
-        self.skill_dir = REPO / "tests/fixtures/skill_bad"
+        tmp = tempfile.TemporaryDirectory(dir=REPO / "tests")
+        self.addCleanup(tmp.cleanup)
+        self.skill_dir = pathlib.Path(tmp.name) / "skill_bad"
+        shutil.copytree(REPO / "tests/fixtures/skill_bad", self.skill_dir)
+        (self.skill_dir / "input.fixture").rename(self.skill_dir / "SKILL.md")
 
     def test_check_fails(self):
         r = verify_skills.check(self.skill_dir)
@@ -337,7 +345,7 @@ A status report.
 
 class TestOutgoingSnapshots(TestPrePushHook):
     def fixture(self, name="skill_good"):
-        body = (REPO / "tests/fixtures/skill_good/SKILL.md").read_text().replace("name: skill_good", "name: " + name)
+        body = (REPO / "tests/fixtures/skill_good/input.fixture").read_text().replace("name: skill_good", "name: " + name)
         self._commit_skill(name, body, {"references/quality_checklist.md": "# Reference\n"})
         return body
 
@@ -348,7 +356,7 @@ class TestOutgoingSnapshots(TestPrePushHook):
     def test_fixed_working_tree_cannot_hide_bad_commit(self):
         self._commit_skill("broken", "---\nname: broken\ndescription: bad\n---\n# Incomplete\n")
         path = pathlib.Path(self.clone) / ".claude/skills/broken/SKILL.md"
-        path.write_text((REPO / "tests/fixtures/skill_good/SKILL.md").read_text())
+        path.write_text((REPO / "tests/fixtures/skill_good/input.fixture").read_text())
         self.assertNotEqual(self.push("main").returncode, 0)
 
     def test_non_current_branch_is_checked(self):
@@ -404,7 +412,7 @@ class TestOutgoingSnapshots(TestPrePushHook):
         self.assertNotIn("docs/already-missing.md", result.stderr)
 
     def test_deleted_cross_skill_reference_blocks_push(self):
-        body = (REPO / "tests/fixtures/skill_good/SKILL.md").read_text()
+        body = (REPO / "tests/fixtures/skill_good/input.fixture").read_text()
         self._commit_skill("shared", body.replace("name: skill_good", "name: shared"),
                            {"references/quality_checklist.md": "# Own reference",
                             "references/guide.md": "# Shared guide"})
@@ -421,7 +429,7 @@ class TestOutgoingSnapshots(TestPrePushHook):
         root = pathlib.Path(self.clone)
         (root / "docs").mkdir()
         (root / "docs/guide.md").write_text("# Reference\n")
-        body = (REPO / "tests/fixtures/skill_good/SKILL.md").read_text().replace(
+        body = (REPO / "tests/fixtures/skill_good/input.fixture").read_text().replace(
             "references/quality_checklist.md", "docs/guide.md")
         self._commit_skill("skill_good", body)
         self.assertEqual(self.push("main").returncode, 0)

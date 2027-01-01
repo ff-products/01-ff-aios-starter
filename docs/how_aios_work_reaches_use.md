@@ -109,4 +109,4 @@ A prepared result can have its integration blocked or awaiting review. Neither d
 
 To finish this introduction, explain one job in your own business: what should change, who would build it, what it depends on and what you would inspect in actual use. Ask for another example wherever the connection is unclear. This is practice for using the system, with no new certification score or form submission required.
 
-The detailed operating rules live in [CLAUDE.md](../CLAUDE.md) and the [Operator Core](../.aios/operator_core/OPERATOR_CORE.md). Run `/onboard_wizard` if you haven't yet, to apply them to your workspace.
+Start with [AGENTS.md](../AGENTS.md) and use [setup](../SETUP.md) for connection problems.

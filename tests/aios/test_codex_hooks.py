@@ -271,7 +271,7 @@ const options={run,readOperator:()=>({display_name:v.who}),root:process.argv[5]}
 let result;
 if(process.argv[4]==='adapter') result=m.decision({hook_event_name:'SessionStart',cwd:process.argv[3]},options);
 else {const state=m.collectStatus(process.argv[5],{...options,refresh:v.local?false:undefined,releaseNotice:v.local?false:undefined});
-  result={state,text:m.formatStatus(state,v.local?{localOnly:true,startMyDay:'$start-my-day',wrapUp:'$wrap-up'}:{})};}
+  result={state,text:m.formatStatus(state,v.local?{localOnly:true}:{})};}
 process.stdout.write(JSON.stringify({result,calls}));
 """
         data = dict(branch="topic", behind="0", dirty="", who="", newer="", local=local)
@@ -287,10 +287,11 @@ process.stdout.write(JSON.stringify({result,calls}));
                               text=True, capture_output=True, timeout=10)
         self.assertEqual((proc.returncode, proc.stdout, proc.stderr), (0, "", ""))
 
-    def test_codex_startup_is_local_only_and_uses_native_workflow_names(self):
+    def test_codex_startup_is_local_only_and_uses_no_workflow(self):
         result = self.run_status({"branch": "main", "dirty": " M file"}, adapter=True)
         context = result["result"]["hookSpecificOutput"]["additionalContext"]
-        self.assertIn("$start-my-day", context)
+        self.assertNotIn("$start-my-day", context)
+        self.assertIn("authorized working branch",context)
         self.assertIn("remote freshness was not checked", context)
         self.assertFalse(any(c[0] != "git" or "fetch" in c[1] for c in result["calls"]))
 
@@ -304,8 +305,8 @@ process.stdout.write(JSON.stringify({result,calls}));
     def test_claude_defaults_preserve_fetch_notice_and_original_output(self):
         result = self.run_status({"branch": "topic", "behind": "1", "dirty": " M one\n?? two", "newer": "Synthetic release"}, local=False)
         self.assertEqual(result["result"]["text"], "[git status check]\n"
-                         "👋 branch `topic` is **1 commit behind main**. Run `/start-my-day` to sync before you work.\n"
-                         "   You have 2 uncommitted changes \u2014 `/wrap-up` will commit + push them cleanly so they're not stranded.\n"
+                         "The working branch is 1 commit(s) behind main. Check local changes before syncing.\n"
+                         "Uncommitted changes. Preserve work and review the diff before handoff.\n"
                          "📦 Synthetic release\n")
         self.assertTrue(any("fetch" in c[1] and c[2] == 8000 for c in result["calls"]))
         self.assertTrue(any(c[0] == "python3" and c[2] == 15000 for c in result["calls"]))

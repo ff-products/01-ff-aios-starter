@@ -1,5 +1,8 @@
 # Jobs
 
+Check Evergreen first through [AGENTS.md](../AGENTS.md). This folder holds workspace records.
+
+
 Recurring work that runs on a schedule, and which provider Core Jobs are connected.
 
 | Job | What it does | Runs where | Schedule | Who reads its output | On since |

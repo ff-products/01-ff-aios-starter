@@ -1,6 +1,9 @@
 <!-- aios-readme-template -->
 # Project name
 
+Check Evergreen first through [AGENTS.md](../../AGENTS.md). This folder holds workspace records.
+
+
 ## What this is and who it is for
 
 One sentence describing the outcome and the person it serves. Replace this text.

@@ -133,7 +133,7 @@ class Permissions(unittest.TestCase):
         allowed = set(tools.group(1).split(","))
         self.assertEqual(allowed, {"Read", "Glob", "Grep", "Edit(./review.md)", "Edit(./verdict.json)"})
         steps = self.steps(ai)
-        model = steps["Claude review (pr_review skill)"]
+        model = steps["Claude review (read only)"]
         self.assertNotIn("GH_TOKEN", model, "the model step holds no GitHub token")
         self.assertNotIn("github.token", model)
         self.assertNotIn("push them", ai)
@@ -152,7 +152,7 @@ class Permissions(unittest.TestCase):
         checkout = ai.index("uses: actions/checkout@")
         discard = ai.index("      - name: Discard review files from the pull request\n")
         collect = ai.index("      - name: Collect the pull request for the reviewer\n")
-        review = ai.index("      - name: Claude review (pr_review skill)\n")
+        review = ai.index("      - name: Claude review (read only)\n")
         self.assertLess(checkout, discard, "the files are removed after the checkout brings them in")
         self.assertLess(discard, collect, "and before this run's .pr_context/ is written")
         self.assertLess(collect, review)
@@ -199,7 +199,7 @@ class Permissions(unittest.TestCase):
         steps = self.steps(ai)
         self.assertIn("if: needs.static_checks.outputs.has_block != 'true'", ai)
         for name in ["Discard review files from the pull request", "Collect the pull request for the reviewer",
-                     "Claude review (pr_review skill)", "Post the review", "Require a valid verdict (a finished review passes even if the action reported an error)"]:
+                     "Claude review (read only)", "Post the review", "Require a valid verdict (a finished review passes even if the action reported an error)"]:
             conditions = re.findall(r"^        if: (.+)$", steps[name], re.M)
             self.assertEqual(len(conditions), 1, name)
             self.assertIn("env.HAS_CLAUDE_CREDENTIAL == 'yes'", conditions[0], name)
@@ -224,15 +224,12 @@ class Permissions(unittest.TestCase):
         self.assertNotIn("run-id", download, "only the artifact from this workflow run")
         self.assertIn("&& !codeownerTouched && v && tierEligible;", gate, "no verdict, no auto-merge")
 
-    def test_the_skill_tells_the_ci_reviewer_to_suggest_not_push(self):
-        skill = read(os.path.join(harness.REPO_ROOT, ".claude", "skills", "pr_review", "SKILL.md"))
-        ci = skill.split("## CI MODE", 1)[1].split("## FORBIDDEN", 1)[0]
-        self.assertNotIn("[pr-autofix]", ci)
-        self.assertNotRegex(ci, r"(?i)\bcommit to the PR's head branch\b")
-        self.assertNotIn("gh pr review", ci, "in CI the workflow posts; the model has no gh")
-        self.assertIn(".pr_context/diff.txt", ci)
-        self.assertIn("./review.md", ci)
-        self.assertIn("Never edit, commit or push in CI mode", skill)
+    def test_ci_review_contract_is_self_contained(self):
+        ci = self.steps(jobs(read(PR_REVIEW))["ai_review"])["Claude review (read only)"]
+        for phrase in (".pr_context/diff.txt", "./review.md", "./verdict.json", "Never edit, commit or push in CI mode", "has_error_severity", "codeowner_path_touched", "quality_score"):
+            self.assertIn(phrase, ci)
+        for phrase in ("/pr_review ", "[pr-autofix]", "gh pr review"):
+            self.assertNotIn(phrase, ci)
 
 
 if __name__ == "__main__":

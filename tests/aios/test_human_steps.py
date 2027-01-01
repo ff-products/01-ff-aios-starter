@@ -76,7 +76,7 @@ class HumanStepCards(unittest.TestCase):
 class WizardOrder(unittest.TestCase):
 
     def test_airlocks_come_before_the_team_invite(self):
-        lines = read(".claude", "skills", "onboard_wizard", "SKILL.md").splitlines()
+        lines = read("SETUP.md").splitlines()
         airlock = next(i for i, l in enumerate(lines)
                        if re.search(r"^\s*\d+\.\s+\*\*Secure it \(airlocks\)", l))
         invite = next(i for i, l in enumerate(lines)
@@ -89,8 +89,8 @@ class ApprovedReleaseRoute(unittest.TestCase):
 
     def test_every_setup_consumer_uses_the_approved_release_route(self):
         consumers = {
-            "onboard_wizard": read(".claude", "skills", "onboard_wizard", "SKILL.md"),
-            "skills_readme": read(".claude", "skills", "README.md"),
+            "setup": read("SETUP.md"),
+            "install": read("GETTING_STARTED.md"),
         }
         stale_positive_routes = (
             re.compile(r"get it through the portal.*Use this template", re.I),

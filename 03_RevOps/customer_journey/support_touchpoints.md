@@ -91,7 +91,7 @@ You can always ask Claude: **"What was decided on our last call?"** and it pulls
 
 ## Getting Set Up
 
-This workspace was installed from the AIOS Starter. For the canonical setup walk, see `GETTING_STARTED.md` and run the `/onboard_wizard` skill. Come back here once you're set up and want to understand how support touchpoints work.
+Follow [setup](../../SETUP.md). Ask your workspace owner about any missing access.
 
 **Two ways you may have gotten this repo:**
 - You ran the Starter's installer into your own empty repository. That's the primary path.

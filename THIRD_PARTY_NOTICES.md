@@ -12,7 +12,7 @@ installed from its maker, under the maker's own terms.
 | Made by | Anthropic, PBC |
 | Source | [github.com/anthropics/skills](https://github.com/anthropics/skills) - plugin `document-skills` in the `anthropic-agent-skills` marketplace |
 | Terms | Anthropic's own. Anthropic describes these four as *source-available, not open source*. Read `LICENSE.txt` in each skill's folder at the source |
-| How this AIOS gets them | `.claude/settings.json` registers Anthropic's marketplace and enables the plugin. After you trust the folder in Claude Code, install it once with `/plugin install document-skills@anthropic-agent-skills`. `/onboard_wizard` walks you through it |
+| Current build | No plugin is installed or enabled by default. Previous distribution details below are historical. |
 
 Until 2.6.0 the Starter carried a copy of these four skills. From 2.6.1 it installs them from
 Anthropic instead, so you get Anthropic's current version and its updates, and Anthropic's

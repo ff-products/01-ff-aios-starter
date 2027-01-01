@@ -278,31 +278,18 @@ class TheRealPublicTree(Sandbox):
     def allowlist(self):
         return protected.load_allowlist(os.path.join(self.REPO, protected.DEFAULT_ALLOWLIST))
 
-    def test_the_allowlist_names_the_seven_public_method_files_explicitly(self):
-        paths = sorted(e["path"] for e in self.allowlist()["public_methods"])
-        self.assertEqual(paths, self.SEVEN)
-        for entry in self.allowlist()["public_methods"]:
-            self.assertTrue(entry["reason"].strip())
-
-    def test_every_entry_exists_and_matches_its_approved_bytes(self):
+    def test_zero_exemptions(self):
+        self.assertEqual(self.allowlist()["public_methods"], [])
         self.assertEqual(protected.check_allowlist(self.REPO, self.allowlist()), [])
+        for path in self.SEVEN:
+            self.assertFalse(os.path.exists(os.path.join(self.REPO,path)))
 
-    def test_the_allowlist_does_not_decide_the_founders_question(self):
-        data = self.allowlist()
-        self.assertIn("pending founder", data["decision"])
-
-    def test_the_allowlist_is_what_exempts_them_and_the_real_tree_is_otherwise_clean(self):
-        # Fingerprint one of the seven (its text is already public) and scan the real tree.
-        # With the allow-list the tree is clean; without it the file is the one finding.
-        # That proves the scan reads the real tree and that the exemption is the explicit list.
-        method = self.SEVEN[1]
-        with open(os.path.join(self.REPO, method), encoding="utf-8") as fh:
+    def test_no_exemptions_for_a_real_fingerprint(self):
+        with open(os.path.join(self.REPO, "GETTING_STARTED.md"), encoding="utf-8") as fh:
             fp = protected.build_list([("P-TEST", fh.read())])
         findings, _n, allowed = protected.scan_tree(self.REPO, fp, self.allowlist())
-        self.assertEqual(findings, [])
-        self.assertIn(method, allowed)
-        without, _n2, _a2 = protected.scan_tree(self.REPO, fp, None)
-        self.assertEqual([f["path"] for f in without], [method])
+        self.assertFalse(allowed)
+        self.assertIn("GETTING_STARTED.md",[f["path"] for f in findings])
 
     def test_the_real_tree_is_scanned_whole_including_evidence_and_templates(self):
         scanned = set(protected.tracked_or_walked(self.REPO))

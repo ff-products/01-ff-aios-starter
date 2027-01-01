@@ -31,7 +31,7 @@
 /.github/                   [REPO_OWNER] [PRIMARY_REVIEWER]
 
 # The brain's constitution + the skill/hook engine (governs every session + agent)
-/CLAUDE.md                  [REPO_OWNER] [PRIMARY_REVIEWER]
+/AGENTS.md                  [REPO_OWNER] [PRIMARY_REVIEWER]
 /.claude/skills/            [REPO_OWNER] [PRIMARY_REVIEWER]
 /.claude/settings.json      [REPO_OWNER] [PRIMARY_REVIEWER]
 /.claude/hooks/             [REPO_OWNER] [PRIMARY_REVIEWER]

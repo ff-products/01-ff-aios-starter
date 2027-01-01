@@ -1,6 +1,8 @@
 # 03_RevOps: revenue operations
 
-Start at [the instance router](../00_AIOS/routing.md). This folder holds the company's commercial systems and their records.
+Check Evergreen first through [AGENTS.md](../AGENTS.md). This folder holds workspace records.
+
+
 
 | Path | Holds |
 |---|---|

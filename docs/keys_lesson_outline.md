@@ -53,7 +53,7 @@ It is plain text, so a person or program that can read the file can read the cre
 The current Starter permits one personal core `.env`, excluded from Git (the system that records project changes).
 The tracked `.env.example` contains labels and empty values.
 The agent must not open, search, source or print a real `.env`, even to discover its names.
-Before creating a real `.env`, the person confirms that Git excludes it and follows the current [`env_keys` skill](https://github.com/ff-products/01-ff-aios-starter/blob/d04a417e13d5ee39fd447512313a1880693613d1/.claude/skills/env_keys/SKILL.md).
+Check the approved secret store and the repository ignore rules before creating a local configuration. Never paste credentials into a task or lesson.
 Use its person-run presence check for real local credentials.
 
 For the made-up tool, the shareable example is:

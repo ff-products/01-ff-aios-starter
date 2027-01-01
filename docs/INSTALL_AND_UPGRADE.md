@@ -1,19 +1,19 @@
 # Installing and upgrading your AIOS
 
-Your workspace has two kinds of file, and everything here follows from the difference.
+Separate the files owned by the release from the files owned by your company.
 
 | | |
 |---|---|
-| **Managed** | The system layer the release owns: skills, hooks, scripts, workflows, the setup docs. An upgrade replaces these. |
-| **Yours** | Everything else: `AGENTS.md` (your constitution, from 3.9), `CLAUDE.md`, your foundations, deliverables, logs, and every file you create. **No upgrade, rollback or install ever writes to these.** |
+| **Managed** | The system layer the release owns: hooks, scripts, workflows, the setup docs. An upgrade replaces these. |
+| **Yours** | The installer seeds missing files such as `AGENTS.md` on first use. Preserve company edits, records and deliverables. Review the dry run for new seeds and any folder moves. |
 
 An upgrade changes the machine. It never touches your work.
 
 ## Evergreen and company adoption
 
-The company instance is one private, company-owned AIOS repository with domain folders. Reusable FF methods are read from the separately authorized Evergreen source. Follow [Evergreen and AIOS](architecture/evergreen_aios.md) to verify that read route; do not configure the deprecated hosted-Core client for a new workspace.
+The company instance is one private, company-owned AIOS repository with domain folders. Use the GitHub App to open Evergreen’s AGENTS.md for reusable methods. Follow [Evergreen and AIOS](architecture/evergreen_aios.md) to verify that read route; do not configure the deprecated hosted-Core client for a new workspace.
 
-The company reference `00_AIOS/evergreen.json`, root README/CLAUDE and customer/team journey files are **seeds** under the existing package specification. New installations receive them once; upgrades preserve existing company versions. This change adds no managed overwrite, folder move or installer behavior. Existing workspaces need a separate reviewed adoption PR for their instructions and maps. A source merge or package verification alone does not establish Evergreen access.
+The root README/AGENTS.md and customer/team journey files are **seeds** under the existing package specification. New installations receive them once; upgrades preserve existing company versions. This change adds no managed overwrite, folder move or installer behavior. Existing workspaces need a separate reviewed adoption PR for their instructions and maps. A source merge or package verification alone does not establish Evergreen access.
 
 ## Why a release and not just "pull main"
 
@@ -59,7 +59,14 @@ upgrade stops with `No such file or directory: 'releases/starter-X.Y.Z.json'`.
 `start` and `verify` are safe to run any time and change nothing. `upgrade` and `rollback` are
 founder-only.
 
-## Upgrading from Starter 2.x to 3.0 (the folder move)
+## Moving an existing company to one entry
+
+1. Verify the installed release against its source. Record the revision and a recoverable copy of local rules, including untracked work, in the company’s private storage. Check the current release manifest to distinguish managed files from owner files.
+2. Read the owner’s existing instructions with the owner. Preserve local safety rules, responsibilities and recovery steps. Keep `AGENTS.md` at the root and include the Evergreen repository reference from [the connection guide](../SETUP.md). Review active imports and links to old routing files and old skills. Record useful local exceptions with their owners. Confirm a real work request can still reach its authorized source.
+3. Retire a second owner entry only after preserving and reviewing it. Leave managed removals to the approved upgrade. If current ownership is uncertain or a managed file would have to be edited by hand, stop and ask the release owner to reconcile the plan.
+4. Review the upgrade dry run before applying it. Recheck role, source access, the private working files and one real task after installation. If a dependency breaks, pause that job. Roll back only under the approved recovery procedure. Owner edits made before upgrade have their own recovery copy.
+
+## Historical only · Upgrading from Starter 2.x to 3.0 (the folder move)
 
 3.0 replaces the numbered folders (`01_Foundations` ... `11_Projects`) with seven domain folders (`00_AIOS` ... `05_Jobs`, `99_Archive`). The upgrade moves your files for you. The exact map is in the release record, so it was approved with the release. `00_AIOS/routing.md` lists every old folder and its new home.
 
@@ -92,41 +99,11 @@ This is the one time an upgrade changes where your files are. It still never cha
 
 From 3.0.0 it's an ordinary upgrade: nothing moves. One step afterwards. The upgrade adds the install record (`.aios/install.json`) and the adoption plan (`.aios/adoption.json`) to the founder lane in `.aios/roles.json`, because they say which files are the installer's own. `.github/CODEOWNERS` is yours, so the upgrade doesn't write it. Add a rule for each, with the same handles as your `/.aios/roles.json` line (an adopted repository with its plan elsewhere uses that plan's path, `adoption.plan` in the record), and merge it with a founder's approval. The upgrade's output ends with a `NEXT:` line saying so while it isn't done. Until you do, `aios instance check` fails and `start` shows `founder review: NOT RESTORED`. Card: [Restore founder review](human_steps/restore_founder_review.md), section "After upgrading to 3.1".
 
-## Upgrading to 3.9 (AGENTS.md becomes the one entry)
+## Current candidate
 
-From 3.9, `AGENTS.md` is your constitution and the single entry every AI tool reads. `CLAUDE.md` is a one-line pointer, `@AGENTS.md`, so Claude Code still loads everything natively. Both are your files (seeds): no upgrade or rollback ever rewrites them.
+Use [AGENTS.md](../AGENTS.md) and [setup](../SETUP.md). No second entry, seed imports, generated commands or native methods ship. Older release notes describe historical behavior only.
 
-**What a fresh 3.9 install writes:** `AGENTS.md` with the full constitution and its three `@` lines (Operator Core, folder map, output routing), and `CLAUDE.md` as the pointer.
-
-**What the upgrade from 3.8 does:**
-- `AGENTS.md` stops being a managed file and becomes yours. The upgrade keeps the bytes you have (the old bootstrap) and adds the release's seed line `@.aios/operator_core/OPERATOR_CORE.md` to it once. `--dry-run` shows the line first.
-- `CLAUDE.md` is not touched. Your rules stay there until you move them.
-- `verify` is clean, and `adapters check` (in the Starter repository) reports a workspace whose `CLAUDE.md` does not yet import `AGENTS.md`.
-
-**Then move your constitution, once, with one command** (commit first; git is the undo):
-
-```bash
-python3 scripts/aios/aios.py adapters adopt-entry --target .
-git diff            # AGENTS.md now holds your CLAUDE.md text byte for byte, plus a short "How each tool loads this file" section
-git commit -am "Make AGENTS.md the entry (Starter 3.9)"
-```
-
-It refuses, writing nothing, when `AGENTS.md` or `CLAUDE.md` has uncommitted changes, or when `AGENTS.md` is anything other than the unedited old bootstrap followed only by `@path` lines, because then it may hold your own rules. In that case, merge `CLAUDE.md` into `AGENTS.md` by hand, replace `CLAUDE.md` with the line `@AGENTS.md`, and commit. Running it again after it has run does nothing.
-
-**Rolling back to 3.8:** rollback refuses while `AGENTS.md` holds your text, because 3.8 would replace it with the managed bootstrap. First `git revert` the adopt-entry commit (your rules go back to `CLAUDE.md`), then move `AGENTS.md` aside (for example `git mv AGENTS.md AGENTS.md.3-9`), then run `rollback`. It restores the 3.8 bootstrap.
-
-**What this does not prove:** which files a particular host actually loaded in a session. Check that with a fresh session in each tool you use.
-
-## Evergreen skills in your workspace (3.10)
-
-Reusable skills live in Evergreen. Your workspace does not copy them; it selects them. In `00_AIOS/evergreen.json`, add a `skills` list. Each entry has a `name`, a one-line `description`, the Evergreen `path` of the skill's entry file and, only where the skill needs company specifics, a `binding`: your own file saying which inputs it uses and where its output goes. Without one, the stub routes inputs and output through your `00_AIOS/routing.md`. The pin is the file's `read_ref`, or an entry's own `read_ref`, and must be a full 40-character commit.
-
-```bash
-python3 scripts/aios/aios.py adapters render-evergreen-skills --target .           # write the stubs
-python3 scripts/aios/aios.py adapters render-evergreen-skills --target . --check   # report drift only
-```
-
-The command writes one short stub per skill in `.claude/skills/<name>/SKILL.md` (for Claude) and `.agents/skills/<name>/SKILL.md` (for Codex), because each tool discovers skills only there. A stub holds the name, the description, "load this Evergreen path at this pin" and your binding path (or the routing pointer), and nothing else. Change the selection in `evergreen.json` and render again: stubs you no longer select are removed. The command refuses, writing nothing, when a stub path already holds a skill it did not generate, and a moving ref such as `main` is refused. The stub does not fetch Evergreen for you: the session must be able to read the pinned repository.
+Before an existing installation changes, compare the approved version, owner instructions and all managed paths. Stop if an owner entry still imports a retired route or depends on removed commands. Preserve private edits and require a reviewed adoption change. Check rollback from a backup in isolation first. A successful installer check alone does not establish adoption.
 
 ## Getting an exact release
 
@@ -351,13 +328,13 @@ the release ships under exactly one heading:
 {
   "schema": "ff-aios-starter/adoption@1",
   "adopt":          ["scripts/aios/**", ".aios/.gitignore", ".template_version.json"],
-  "instance_owned": ["CLAUDE.md", "README.md", ".gitignore", ".aios/roles.json", "..."],
+  "instance_owned": ["AGENTS.md", "README.md", ".gitignore", ".aios/roles.json", "..."],
   "exclude":        ["docs/**", "00_AIOS/**", "..."]
 }
 ```
 
 - **adopt:** files the release manages. It creates them, and later upgrades keep them current.
-  They must not exist yet. A plan that adopts a seed file (such as `CLAUDE.md` or `.gitignore`)
+  They must not exist yet. A plan that adopts a seed file (such as `AGENTS.md` or `.gitignore`)
   is refused: a seed is written once and is then yours, so it can't be kept current.
 - **instance_owned:** yours, even where the release ships a file at the same path. Never written,
   now or on any upgrade. They must exist.
@@ -392,7 +369,7 @@ python3 scripts/aios/aios.py adopt --existing --release releases/starter-X.Y.Z.j
 - you have uncommitted work, or the workspace is already pinned to a release.
 
 **An existing instance never gets a folder move or a seed line.** Your folders stay where they
-are, even one with a Starter 2.x name, and your `CLAUDE.md` is never edited.
+are, even one with a Starter 2.x name, and your `AGENTS.md` is never edited.
 
 **Undoing it:**
 - The adoption is journaled before its first write, and each file is recorded once it exists.
@@ -580,15 +557,7 @@ are, even one with a Starter 2.x name, and your `CLAUDE.md` is never edited.
    instructions to force an upgrade.
 4. Snapshots every managed file and writes a journal **before** changing anything.
 5. Replaces managed files. Adds new seed files only where they do not already exist.
-   **Seed files are never upgraded:** `CLAUDE.md` and the foundation folders are written once and
-   are yours from then on, so an improvement to them reaches an existing workspace only through
-   the release notes. **One exception, declared in the release:** a *seed line*, one line a
-   release adds once to a seed file that predates it. From 2.7.2 that is the operator core's
-   import in `CLAUDE.md` (`@.aios/operator_core/OPERATOR_CORE.md`); from 3.9 the seed lines go into
-   `AGENTS.md`. A line is added once, never
-   twice, never into a file you deleted, never through a link or into a submodule, and never
-   again after you remove it; a rollback
-   takes it back; `--dry-run` shows it; `verify` reports whether it is still there.
+   **Owner seeds** remain with the workspace. This candidate adds no import lines.
 6. Re-hashes everything and compares it to the new manifest.
 
 If any step fails, it puts the workspace back and verifies that it did. If the machine dies
@@ -597,8 +566,7 @@ including against a hard kill.
 
 ## Your own settings (changes that never block an upgrade)
 
-`.claude/settings.json` is managed: it carries the safety deny rules, the three hooks and the
-document-skills plugin, and **editing it by hand blocks the next upgrade** (the refusal prints your
+`.claude/settings.json` is managed: it carries the safety rules and hooks. This draft enables no document plugin. **Editing it by hand blocks the next upgrade** (the refusal prints your
 diff and says why). The supported way to change Claude Code's behaviour in your workspace is a file
 you own:
 
@@ -797,15 +765,6 @@ compare. Tags from before 3.9.0 were made with the old step and pass the plain c
 `0` ok · `2` package (unapproved, unpinned, drifted) · `3` role · `4` credential ·
 `5` state (dirty or partial) · `6` verification failed · `7` sanitization · `8` governance.
 
-## Output routing in the next approved release
-
-`docs/output-routing.md` is managed and refreshed by the existing release mechanism. The package spec adds `@docs/output-routing.md` once to the client-owned entry file (`CLAUDE.md` before 3.9, `AGENTS.md` from 3.9), following the existing seed-line and rollback contract. `AGENTS.md` instructs non-Claude hosts to read the files on its `@` lines; Claude follows them as native imports through `CLAUDE.md`. An instruction path is not proof either host ran.
-
-`00_AIOS/routing.md` and production output READMEs remain seeds. A new install gets their release bytes; an upgrade preserves existing client edits and adds only missing, never-before-seeded paths. Deleted client seeds are not resurrected. The imported managed guide links the two new output instructions without changing existing company indexes. If an existing category index lacks those links, report that exact company-owned route gap for its normal review; do not overwrite it. A deleted seed is not recreated.
-
-No existing approved release record or tag is changed. Build and review a new pinned draft with the existing release tool, obtain its normal approval, then use the existing guarded upgrade. A local fixture test is not an approved client upgrade or shared-method entitlement.
-
-
 ## Proposed same-version ownership release (not a released installation path)
 
 This source candidate adds `adopt --existing --release-ownership` for an existing
@@ -839,4 +798,4 @@ company file and the plan as found. It reports metadata restoration, NOT a clean
 release: pre-existing drift and the changed plan may remain. Restore a previous plan
 only through the existing reviewed company Git route when that is the intended result.
 Keep this metadata operation separate from a later approved-release upgrade and its
-normal permissions/recovery. No client entitlement, native hook or provider proof follows.
+normal permissions/recovery. Verify native hooks and provider access separately.

@@ -24,9 +24,9 @@ def _manifest(tools=None, neutral=None, mixed=None):
             "tools": tools or {
                 "claude-code": {"status": "verified", "evidence": ["tests/t.py::T::test_a"],
                                 "signatures": [".claude/**", "CLAUDE.md"],
-                                "files": [".claude/settings.json", "CLAUDE.md"]},
-                "codex": {"status": "not verified", "signatures": ["AGENTS.md", ".codex/**"], "files": []}},
-            "tool_neutral": neutral if neutral is not None else ["scripts/*.py"],
+                                "files": [".claude/settings.json"]},
+                "codex": {"status": "not verified", "signatures": [".codex/**"], "files": []}},
+            "tool_neutral": neutral if neutral is not None else ["scripts/*.py", "AGENTS.md"],
             "mixed": mixed or []}
     return base
 
@@ -37,7 +37,7 @@ class FixtureTree(Sandbox):
         super().setUp()
         self.repo = os.path.join(self.tmp, "r")
         harness.write(self.repo, ".claude/settings.json", "{}")
-        harness.write(self.repo, "CLAUDE.md", "# mine\n")
+        harness.write(self.repo, "AGENTS.md", "# mine\n")
         harness.write(self.repo, "scripts/tool.py", "print('x')\n")
         harness.write(self.repo, "tests/t.py", "class T:\n    def test_a(self):\n        pass\n")
         self.put(_manifest())
@@ -63,15 +63,13 @@ class FixtureTree(Sandbox):
         harness.write(self.repo, "AGENTS.md", "# agents\n")
         harness.write(self.repo, ".codex/hooks/x.js", "//\n")
         found = " | ".join(self.problems())
-        self.assertIn("AGENTS.md", found)
+        self.assertNotIn("AGENTS.md", found)
         self.assertIn(".codex/hooks/x.js", found)
 
     def test_declaring_a_file_for_a_tool_makes_it_pass_but_never_makes_the_tool_verified(self):
-        # The real 3.9 route: CLAUDE.md imports AGENTS.md (a missing import is reported).
-        harness.write(self.repo, "CLAUDE.md", adapters.CLAUDE_POINTER)
-        harness.write(self.repo, "AGENTS.md", "# Your AIOS\n")
+        harness.write(self.repo, ".codex/hooks.json", "{}")
         m = _manifest()
-        m["tools"]["codex"]["files"] = ["AGENTS.md"]
+        m["tools"]["codex"]["files"] = [".codex/hooks.json"]
         self.put(m)
         self.assertEqual(self.problems(), [])
         self.assertEqual(m["tools"]["codex"]["status"], "not verified")
@@ -106,7 +104,7 @@ class FixtureTree(Sandbox):
         self.assertTrue(any("status must be one of" in p for p in self.problems()))
 
     def test_a_file_cannot_be_both_tool_specific_and_neutral(self):
-        m = _manifest(neutral=["CLAUDE.md"])
+        m = _manifest(neutral=[".claude/settings.json"])
         self.put(m)
         self.assertTrue(any("tool-specific" in p and "tool-neutral" in p for p in self.problems()))
 
@@ -144,13 +142,12 @@ class TheRealManifest(Sandbox):
 
     def test_only_declared_claude_and_codex_support_is_shipped(self):
         tools = self.manifest()["tools"]
-        self.assertEqual(tools["claude-code"]["status"], "verified")
-        # Codex adds eight native entries; workflow bodies still have one canonical home.
-        self.assertEqual(tools["codex"]["status"], "verified")
-        self.assertEqual(set(tools["codex"]["files"]), {".codex/hooks.json", "AGENTS.md",
+        self.assertEqual(tools["claude-code"]["status"], "not verified")
+        self.assertIn("AGENTS.md", self.manifest()["tool_neutral"])
+        self.assertEqual(tools["codex"]["status"], "not verified")
+        self.assertEqual(set(tools["codex"]["files"]), {".codex/hooks.json",
             "scripts/aios/codex-dangerous-git.js", "scripts/aios/codex-pre-edit.py",
-            "scripts/aios/codex-session-start.js"} | {
-            ".agents/skills/%s/SKILL.md" % name for name in adapters.NATIVE_CODEX_SKILLS})
+            "scripts/aios/codex-session-start.js"})
         for name, tool in tools.items():
             if name not in ("claude-code", "codex"):
                 self.assertEqual(tool["status"], "not verified", name)

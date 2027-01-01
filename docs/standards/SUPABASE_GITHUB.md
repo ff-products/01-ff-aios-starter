@@ -61,4 +61,4 @@ It catches an ordering mistake before the preview database does.
 ## Where this is used
 
 - FF's own app, connected 2026-11-13.
-- Supabase design rules: open the Supabase task index (`00_system/standards/supabase/README.md`) at the Evergreen revision your company selected in `00_AIOS/evergreen.json`. If that reference is still unbound, record the dependency in the job and hold the design step.
+- For Supabase, use the shared design standard in Evergreen at `00_system/standards/supabase/README.md`. Preserve prechange review and recovery. Stop if it cannot be read.

@@ -38,6 +38,7 @@
       "paths_denied": [
         "00_AIOS/company/offer_economics/**",
         ".github/**",
+        "AGENTS.md",
         ".aios/config.json",
         ".aios/core_bridge/instance.json",
         ".aios/roles.json",
@@ -53,35 +54,10 @@
   },
   "entries": {
     "operator": {
-      "summary": "run the day, ship the work, hand it over cleanly",
-      "skills": [
-        "start-my-day",
-        "context_load",
-        "intake",
-        "dashboard",
-        "qc_review",
-        "review-queue",
-        "humanize",
-        "security_check",
-        "resolve-conflict",
-        "wrap-up"
-      ]
+      "summary": "run the day, ship the work, hand it over cleanly"
     },
     "founder": {
       "summary": "own the brain, the money and the gates",
-      "skills": [
-        "start-my-day",
-        "context_load",
-        "intake",
-        "dashboard",
-        "grill_me",
-        "project_management",
-        "f6_completeness_check",
-        "financial_teardown",
-        "upskill",
-        "review-queue",
-        "wrap-up"
-      ],
       "actions": [
         "aios upgrade",
         "aios rollback",
