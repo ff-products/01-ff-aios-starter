@@ -63,8 +63,9 @@ founder-only.
 
 1. Verify the installed release against its source. Record the revision and a recoverable copy of local rules, including untracked work, in the company’s private storage. Check the current release manifest to distinguish managed files from owner files.
 2. Read the owner’s existing instructions with the owner. Preserve local safety rules, responsibilities and recovery steps. Keep `AGENTS.md` at the root and include the Evergreen repository reference from [the connection guide](../SETUP.md). Review active imports and links to old routing files and old skills. Record useful local exceptions with their owners. Confirm a real work request can still reach its authorized source.
-3. Retire a second owner entry only after preserving and reviewing it. Leave managed removals to the approved upgrade. If current ownership is uncertain or a managed file would have to be edited by hand, stop and ask the release owner to reconcile the plan.
-4. Review the upgrade dry run before applying it. Recheck role, source access, the private working files and one real task after installation. If a dependency breaks, pause that job. Roll back only under the approved recovery procedure. Owner edits made before upgrade have their own recovery copy.
+3. Before retiring the old entry, have the owner review and add an explicit `/AGENTS.md` rule in the existing `.github/CODEOWNERS` for the same authorized owners. Preserve local assignments. Run `python3 scripts/aios/aios.py governance check` with the incoming role rules in a private rehearsal and confirm coverage of the root entry. Resolve any missing rule before switching.
+4. Retire a second owner entry only after preserving and reviewing it. Leave managed removals to the approved upgrade. If current ownership is uncertain or a managed file would have to be edited by hand, stop and ask the release owner to reconcile the plan.
+5. Review the upgrade dry run before applying it. Recheck role, source access, the private working files and one real task after installation. If a dependency breaks, pause that job. Roll back only under the approved recovery procedure. Owner edits made before upgrade have their own recovery copy.
 
 ## Historical only · Upgrading from Starter 2.x to 3.0 (the folder move)
 

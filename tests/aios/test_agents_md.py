@@ -69,7 +69,10 @@ class Transition(harness.Sandbox):
         self.assertEqual(owner,read("CLAUDE.md",self.target))
         self.assertEqual(before,read(k,self.target))
         os.rename(os.path.join(self.target,"CLAUDE.md"),os.path.join(self.target,"owner-history.txt"))
-        for imp in SEED_LINES + ["@00_AIOS/evergreen.json", "[old](./00_AIOS/evergreen.json)",
+        for imp in SEED_LINES + ["@00_AIOS/ref_skill_catalog.md", "[a](/00_AIOS/ref_skill_catalog.md)",
+                                 "[instructions][flow]\n[flow]: docs/output-routing.md",
+                                 "[flow]: <./docs/../00_AIOS/routing.md#old>", "[a](/docs/output-routing.md)",
+                                 "[a](./docs/%6futput-routing.md)","@00_AIOS/evergreen.json", "[old](./00_AIOS/evergreen.json)",
                                  "[prior](00_system/routes.json#list)", "@00_system/ROUTING.md"]:
             write(self.target,"AGENTS.md",imp)
             with self.assertRaisesRegex(Refusal,"retired imports"):
@@ -113,6 +116,34 @@ class Transition(harness.Sandbox):
         spec = dict(self.spec, seed=[p for p in self.spec["seed"] if p != "AGENTS.md"])
         rev = harness.bump_source(self.source, {"release/package_spec.json": json.dumps(spec)})
         with self.assertRaisesRegex(Refusal, "Invalid single-entry"):
+            release.build(self.source, rev, "2.0.0")
+
+    def test_missing_or_blank_previous_seed_stops_before_removing_anything(self):
+        os.rename(os.path.join(self.target, "CLAUDE.md"), os.path.join(self.target, "owner-history.txt"))
+        old = ".claude/skills/start-my-day/SKILL.md"
+        original = read(old, self.target)
+        entry = os.path.join(self.target, "AGENTS.md")
+        os.unlink(entry)
+        for value in (None, "", "   "):
+            if value is not None:
+                write(self.target, "AGENTS.md", value)
+            for op in (self.install.upgrade_plan, self.install.upgrade):
+                with self.assertRaisesRegex(Refusal, "AGENTS.md"):
+                    op(self.target, self.next, self.source)
+                self.assertEqual(original, read(old, self.target))
+                self.assertEqual(os.path.lexists(entry), value is not None)
+
+    def test_pinned_verification_catches_owner_entry_loss(self):
+        os.rename(os.path.join(self.target, "CLAUDE.md"), os.path.join(self.target, "owner-history.txt"))
+        write(self.target, "AGENTS.md", "Owner rules and approved Evergreen connection.")
+        self.install.upgrade(self.target, self.next, self.source)
+        os.unlink(os.path.join(self.target, "AGENTS.md"))
+        problems, _ = self.install.verify(self.target, source_repo=self.source)
+        self.assertTrue(any("AGENTS.md" in error for error in problems), problems)
+
+    def test_new_release_rejects_blank_entry(self):
+        rev = harness.bump_source(self.source, {"AGENTS.md": "  "})
+        with self.assertRaisesRegex(Refusal, "empty AGENTS.md"):
             release.build(self.source, rev, "2.0.0")
 
     def test_custom_owner_wording_is_preserved(self):

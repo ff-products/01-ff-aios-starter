@@ -513,6 +513,11 @@ def verify(target, record=None, source_repo=None):
         pin_problems, shipped = _pinned_release(record, source_repo)
         problems.extend(pin_problems + _seed_line_problems(record, source_repo))
         if shipped is not None:
+            if rev and record.get("package") == release_mod.PACKAGE and "AGENTS.md" in shipped:
+                try:
+                    _check_workspace_entry(target, {"created_from": {"git_rev": rev}}, source_repo, adopting=True)
+                except Refusal as error:
+                    problems.append(str(error))
             if _EXEC_BITS:
                 # The record's own exec field is the operator's to edit, like its hashes; what the
                 # release shipped is not (independent review).
@@ -1079,13 +1084,22 @@ def _check_workspace_entry(target, manifest, source_repo, adopting=False):
                 raise Refusal(EXIT_STATE, "Unsafe AGENTS.md")
             with open(entry, "rb") as stream:
                 text = stream.read().lower()
-            # Check active imports and Markdown links only. Preserve the owner's migration notes.
-            retired_link = re.search(
-                rb"(?:@|\]\(\s*<?)(?:\./)?(?:00_aios/(?:evergreen\.json|routing\.md)|"
-                rb"docs/(?:output-routing|unstuck_protocol)\.md|(?:claude|gemini)\.md|\.aios/operator_core/[^#\s>)]*|00_system/rout(?:es\.json|ing\.md))(?=$|[\s?#>)])", text)
-            if retired_link or any(token in text for token in (
-                    b"@00_aios/routing.md", b"@docs/output-routing.md", b"@.aios/operator_core/",
-                    b".claude/skills/", b".agents/skills/")):
+            if not text.strip():
+                raise Refusal(EXIT_STATE, "An empty AGENTS.md needs owner review before the switch")
+            # Check imports, inline links and reference definitions. Leave plain migration notes alone.
+            import posixpath
+            from urllib.parse import unquote
+            destinations = re.findall(
+                rb"(?:@|\]\(\s*|^[ \t]{0,3}\[[^\]\n]+\]:\s*)<?([^#?>\s)]+)", text, re.M)
+            for raw in destinations:
+                path = unquote(raw.decode("utf-8", "replace")).casefold().replace("\\", "/")
+                path = posixpath.normpath("/" + path).lstrip("/")
+                if (path in ("00_aios/evergreen.json", "00_aios/routing.md", "00_aios/ref_skill_catalog.md",
+                             "docs/output-routing.md", "docs/unstuck_protocol.md", "claude.md", "gemini.md",
+                             "00_system/routes.json", "00_system/routing.md", ".aios/operator_core")
+                        or path.startswith((".aios/operator_core/", ".claude/skills/", ".agents/skills/"))):
+                    raise Refusal(EXIT_STATE, "Review retired imports in owner AGENTS.md before upgrading")
+            if b".claude/skills/" in text or b".agents/skills/" in text:
                 raise Refusal(EXIT_STATE, "Review retired imports in owner AGENTS.md before upgrading")
         elif adopting:
             raise Refusal(EXIT_STATE, "Adoption needs the owner's AGENTS.md before the switch")
@@ -1743,6 +1757,10 @@ def _upgrade_preflight(target, manifest, source_repo, aios_lookup=None):
     # and the client then deleted is still theirs to recreate (independent review).
     # Compared as a Mac or Windows disk sees names: `Notes/Plan.md` and `notes/plan.md` are one file.
     seed_keys = _seed_keys(record, manifest, source_repo, target)
+    if (layout_mod.key("AGENTS.md") in seed_keys
+            and not os.path.lexists(os.path.join(target, "AGENTS.md"))
+            and release_mod.load_spec(source_repo, manifest["created_from"]["git_rev"]).get("zero_skill_workspace")):
+        raise Refusal(EXIT_STATE, "AGENTS.md was previously seeded and removed. The owner must restore it before upgrading.")
     reclassified = sorted(p for p, e in files.items()
                           if e["class"] == "managed" and layout_mod.key(p) in seed_keys)
     if reclassified:

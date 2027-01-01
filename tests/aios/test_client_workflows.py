@@ -222,7 +222,7 @@ class Permissions(unittest.TestCase):
         download = gate.split("actions/download-artifact@", 1)[1].split("\n      - ", 1)[0]
         self.assertIn("name: ai_verdict", download)
         self.assertNotIn("run-id", download, "only the artifact from this workflow run")
-        self.assertIn("&& !codeownerTouched && v && tierEligible;", gate, "no verdict, no auto-merge")
+        self.assertIn("&& validVerdict(v) && !codeownerTouched && tierEligible;", gate, "no verdict, no auto-merge")
 
     def test_ci_review_contract_is_self_contained(self):
         ci = self.steps(jobs(read(PR_REVIEW))["ai_review"])["Claude review (read only)"]
@@ -234,3 +234,39 @@ class Permissions(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VerdictContract(unittest.TestCase):
+    def test_post_completion_and_gate_require_the_same_complete_verdict(self):
+        import subprocess
+        src = read(PR_REVIEW)
+        validators = re.findall(r'const validVerdict = v => [^;]+;', src)
+        self.assertEqual(len(validators), 3)
+        self.assertEqual(len(set(validators)), 1)
+        self.assertIn('if(!validVerdict(v)) process.exit(1)', src)
+        self.assertIn('process.exit(validVerdict(v) ? 0 : 1)', src)
+        gate = jobs(src)["gate"]
+        checks = "\n".join(re.findall(
+            r"^          const (?:staticBlocked|staticReported|notConfigured|aiErrored|hasErrorSeverity|codeownerTouched|score|adds|gateFail|tierEligible|eligible) =\s*[^;]+;",
+            gate, re.M))
+        code = validators[0] + """
+          function decide(v, ADDITIONS='20', AI_RESULT='success', STATIC_BLOCK='false', STATIC_RESULT='success') {
+        """ + checks + """
+            return !!eligible;
+          }
+          const assert = require("node:assert/strict");
+          const ok = {quality_score:9,has_error_severity:false,codeowner_path_touched:false,plain_english:"Inspected the diff."};
+          assert.equal(decide(ok),true);
+          assert.equal(decide({quality_score:9}),false);
+          for (const key of Object.keys(ok)) {
+            const sample={...ok}; delete sample[key];
+            assert.equal(decide(sample),false);
+          }
+          for (const patch of [{quality_score:"9"},{quality_score:9.5},{quality_score:11},{configured:false},
+            {has_error_severity:0},{codeowner_path_touched:null},{plain_english:" "},{has_error_severity:true},
+            {codeowner_path_touched:true}]) assert.equal(decide({...ok,...patch}),false);
+          for (const count of ["", "bad", "-1", "1001"]) assert.equal(decide(ok,count),false);
+          assert.equal(decide(ok,"20","skipped"),false);
+          assert.equal(decide(ok,"20","success",""),false);
+        """
+        subprocess.run(["node","-e",code],check=True)
