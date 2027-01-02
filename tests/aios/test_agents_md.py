@@ -1,8 +1,4 @@
-"""Starter 3.9 entry: AGENTS.md is the client's constitution; CLAUDE.md is its one-line pointer.
-
-Deterministic checks cover the shipped files, the route check and the pre-3.9 migration. What a
-fresh host session actually loads needs its own session evidence and is not proven here.
-"""
+"""Single entry. No generated files. Exercise real upgrade and rollback on fixtures."""
 import json
 import os
 import shutil
@@ -32,129 +28,151 @@ def write(root, rel, text):
 
 
 class Shipped(unittest.TestCase):
-    def test_claude_md_is_only_the_pointer(self):
-        self.assertEqual(read("CLAUDE.md"), adapters.CLAUDE_POINTER)
+    def test_no_replacements(self):
+        self.assertFalse(os.path.lexists(os.path.join(ROOT,"00_AIOS","evergreen.json")))
+        self.assertIn("funnel-futurist/ff-evergreen-intelligence",read("AGENTS.md"))
+        self.assertNotIn("entitled_methods",read("SETUP.md"))
+        self.assertFalse(json.loads(read("release/package_spec.json"))["seed_lines"])
+        for path in ("CLAUDE.md","GEMINI.md",".aios/operator_core",".claude/skills",".agents/skills"):
+            self.assertFalse(os.path.lexists(os.path.join(ROOT,path)))
+        self.assertLess(len(read("AGENTS.md")), 2048)
+        self.assertIn("Evergreen",read("AGENTS.md"))
 
-    def test_agents_md_is_the_constitution_with_every_seed_line(self):
-        text = read("AGENTS.md")
-        lines = [l.strip() for l in text.splitlines()]
-        for line in SEED_LINES:
-            self.assertIn(line, lines)
-        self.assertIn("How each tool loads this file", text)
-        self.assertNotIn("Managed Starter bootstrap", text)
+    def test_removed_commands_never_mutate_local_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write(tmp,"AGENTS.md","owned")
+            for cmd in ("render-evergreen-skills","render-skills","adopt-entry"):
+                p=subprocess.run([sys.executable,os.path.join(harness.AIOS_DIR,"aios.py"),"adapters",cmd,"--target",tmp],capture_output=True)
+                self.assertNotEqual(p.returncode,0)
+                self.assertEqual(os.listdir(tmp),["AGENTS.md"])
+                self.assertEqual(read("AGENTS.md",tmp),"owned")
 
-    def test_it_stays_inside_codex_default_instruction_budget(self):
-        self.assertLess(len(read("AGENTS.md").encode("utf-8")), 32 * 1024)
-
-    def test_both_ship_as_seeds_and_seed_lines_target_agents(self):
-        spec = json.loads(read("release/package_spec.json"))
-        self.assertEqual(release.classify(spec, "AGENTS.md"), "seed")
-        self.assertEqual(release.classify(spec, "CLAUDE.md"), "seed")
-        self.assertEqual({e["path"] for e in spec["seed_lines"]}, {"AGENTS.md"})
-        self.assertIn("AGENTS.md", json.loads(read("release/adapters.json"))["tools"]["codex"]["files"])
-
-    def test_the_tree_route_is_clean(self):
-        self.assertIsNone(adapters.entry_problem(ROOT))
-
-
-class Migration(unittest.TestCase):
+class Transition(harness.Sandbox):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, self.tmp)
-        self.constitution = "# Your AIOS\nMY OWN CONSTITUTION\n\n" + "\n".join(SEED_LINES[:2]) + "\n"
-        write(self.tmp, "CLAUDE.md", self.constitution)
-        write(self.tmp, "AGENTS.md", adapters.LEGACY_AGENTS_BOOTSTRAP)
-
-    def test_a_pre_3_9_workspace_is_reported(self):
-        self.assertIn("adopt-entry", adapters.entry_problem(self.tmp))
-
-    def test_adopt_entry_moves_the_constitution_byte_for_byte(self):
-        self.assertTrue(adapters.adopt_entry(self.tmp))
-        agents = read("AGENTS.md", self.tmp)
-        self.assertTrue(agents.startswith(self.constitution))
-        self.assertIn("How each tool loads this file", agents)
-        self.assertEqual(read("CLAUDE.md", self.tmp), adapters.CLAUDE_POINTER)
-        self.assertIsNone(adapters.entry_problem(self.tmp))
-        self.assertEqual(adapters.adopt_entry(self.tmp), [])
-
-    def test_seed_lines_the_upgrade_appended_to_the_bootstrap_are_kept_once(self):
-        write(self.tmp, "AGENTS.md", adapters.LEGACY_AGENTS_BOOTSTRAP + "\n" + "\n".join(SEED_LINES) + "\n")
-        adapters.adopt_entry(self.tmp)
-        lines = [l.strip() for l in read("AGENTS.md", self.tmp).splitlines()]
-        for line in SEED_LINES:
-            self.assertEqual(lines.count(line), 1, line)
-
-    def test_an_edited_agents_md_refuses_and_writes_nothing(self):
-        write(self.tmp, "AGENTS.md", adapters.LEGACY_AGENTS_BOOTSTRAP + "\nmy own codex rule\n")
-        before = (read("AGENTS.md", self.tmp), read("CLAUDE.md", self.tmp))
-        with self.assertRaises(Refusal):
-            adapters.adopt_entry(self.tmp)
-        self.assertEqual((read("AGENTS.md", self.tmp), read("CLAUDE.md", self.tmp)), before)
-
-    def test_the_command_refuses_uncommitted_entry_files(self):
-        subprocess.run(["git", "init", "-q", self.tmp], check=True)
-        subprocess.run(["git", "-C", self.tmp, "add", "-A"], check=True)
-        subprocess.run(["git", "-C", self.tmp, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"], check=True)
-        with open(os.path.join(self.tmp, "CLAUDE.md"), "a") as fh:
-            fh.write("uncommitted\n")
-        cmd = [sys.executable, os.path.join(harness.AIOS_DIR, "aios.py"), "adapters", "adopt-entry", "--target", self.tmp]
-        proc = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, AIOS_NO_RELEASE_NOTICE="1"))
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("uncommitted", proc.stdout + proc.stderr)
-        subprocess.run(["git", "-C", self.tmp, "checkout", "-q", "--", "CLAUDE.md"], check=True)
-        proc = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, AIOS_NO_RELEASE_NOTICE="1"))
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertEqual(read("CLAUDE.md", self.tmp), adapters.CLAUDE_POINTER)
-
-
-class UpgradeFrom38(harness.Sandbox):
-    """A 3.8-shaped release (managed bootstrap, seed line on CLAUDE.md) upgraded to the 3.9 shape."""
-    IMPORT = SEED_LINES[0]
-
-    def setUp(self):
-        super(UpgradeFrom38, self).setUp()
+        super().setUp()
         from aioslib import install
-        self.install = install
-        s1 = dict(harness.PACKAGE_SPEC, seed_lines=[{"path": "CLAUDE.md", "line": self.IMPORT}])
-        r1 = harness.bump_source(self.source, {
-            ".aios/operator_core/OPERATOR_CORE.md": "core\n", "CLAUDE.md": "# Your AIOS\n\n%s\n" % self.IMPORT,
-            "AGENTS.md": adapters.LEGACY_AGENTS_BOOTSTRAP, "release/package_spec.json": json.dumps(s1)})
-        install.install(self.target, harness.approve(harness.build_manifest(self.source, r1, "1.0.0")),
-                        self.source, harness.config())
-        self.client = "# Your AIOS\nMY RULE\n\n%s\n" % self.IMPORT
-        write(self.target, "CLAUDE.md", self.client)
-        s2 = dict(s1, seed=s1["seed"] + ["AGENTS.md"], seed_lines=[{"path": "AGENTS.md", "line": self.IMPORT}])
-        r2 = harness.bump_source(self.source, {
-            "CLAUDE.md": adapters.CLAUDE_POINTER, "AGENTS.md": "# Your AIOS\nnew\n\n%s\n" % self.IMPORT,
-            "release/package_spec.json": json.dumps(s2)})
-        self.v2 = harness.approve(harness.build_manifest(self.source, r2, "1.1.0"))
+        self.install=install
+        spec=dict(harness.PACKAGE_SPEC,seed=harness.PACKAGE_SPEC["seed"]+["AGENTS.md"])
+        r=harness.bump_source(self.source,{"AGENTS.md":SEED_LINES[0],"release/package_spec.json":json.dumps(spec)})
+        old=harness.approve(harness.build_manifest(self.source,r,"1.0.0"))
+        install.install(self.target,old,self.source,harness.config())
+        self.spec=dict(harness.PACKAGE_SPEC,zero_skill_workspace=True,seed=harness.PACKAGE_SPEC["seed"]+["AGENTS.md"],exclude=harness.PACKAGE_SPEC["exclude"]+["CLAUDE.md",".claude/skills/**"])
+        self.rev2=harness.bump_source(self.source,{"AGENTS.md":read("AGENTS.md"),"release/package_spec.json":json.dumps(self.spec)})
+        self.next=harness.approve(harness.build_manifest(self.source,self.rev2,"1.1.0"))
 
-    def test_upgrade_keeps_both_files_and_adds_the_seed_line_to_agents_once(self):
-        self.install.upgrade(self.target, self.v2, self.source)
-        self.assertEqual(read("CLAUDE.md", self.target), self.client)
-        agents = read("AGENTS.md", self.target)
-        self.assertTrue(agents.startswith(adapters.LEGACY_AGENTS_BOOTSTRAP))
-        self.assertEqual([l.strip() for l in agents.splitlines()].count(self.IMPORT), 1)
-        self.assertEqual(self.install.verify(self.target, source_repo=self.source)[0], [])
-        adapters.adopt_entry(self.target)
-        self.assertTrue(read("AGENTS.md", self.target).startswith(self.client))
-        self.assertEqual(read("CLAUDE.md", self.target), adapters.CLAUDE_POINTER)
-        self.assertEqual(self.install.verify(self.target, source_repo=self.source)[0], [])
-
-    def test_rollback_refuses_until_agents_md_is_moved_aside_then_restores_the_bootstrap(self):
-        self.install.upgrade(self.target, self.v2, self.source)
-        adapters.adopt_entry(self.target)
-        mine = read("AGENTS.md", self.target)
-        with self.assertRaises(Refusal):
-            self.install.rollback(self.target)
-        self.assertEqual(read("AGENTS.md", self.target), mine)
-        # the documented route: put the constitution back in CLAUDE.md, move AGENTS.md aside, roll back
-        write(self.target, "CLAUDE.md", self.client)
-        os.rename(os.path.join(self.target, "AGENTS.md"), os.path.join(self.target, "AGENTS.md.3-9"))
+    def test_owner_adoption_before_upgrade_and_full_recovery(self):
+        owner=read("CLAUDE.md",self.target)
+        k=".claude/skills/start-my-day/SKILL.md"
+        before=read(k,self.target)
+        with self.assertRaisesRegex(Refusal,"legacy owner"):
+            self.install.upgrade(self.target,self.next,self.source)
+        self.assertEqual(owner,read("CLAUDE.md",self.target))
+        self.assertEqual(before,read(k,self.target))
+        os.rename(os.path.join(self.target,"CLAUDE.md"),os.path.join(self.target,"owner-history.txt"))
+        for imp in SEED_LINES + ["@00_AIOS/ref_skill_catalog.md", "[a](/00_AIOS/ref_skill_catalog.md)",
+                                 "[instructions][flow]\n[flow]: docs/output-routing.md",
+                                 "[flow]: <./docs/../00_AIOS/routing.md#old>", "[a](/docs/output-routing.md)",
+                                 "[a](./docs/%6futput-routing.md)","@00_AIOS/evergreen.json", "[old](./00_AIOS/evergreen.json)",
+                                 "[prior](00_system/routes.json#list)", "@00_system/ROUTING.md"]:
+            write(self.target,"AGENTS.md",imp)
+            with self.assertRaisesRegex(Refusal,"retired imports"):
+                self.install.upgrade_plan(self.target,self.next,self.source)
+            self.assertEqual(before,read(k,self.target))
+            self.assertEqual(read("AGENTS.md",self.target),imp)
+        write(self.target,"AGENTS.md",read("AGENTS.md")+" Retired 00_AIOS/evergreen.json. Owner rules.")
+        self.install.upgrade(self.target,self.next,self.source)
+        self.assertFalse(os.path.exists(os.path.join(self.target,k)))
+        self.assertEqual(self.install.verify(self.target,source_repo=self.source)[0],[])
+        self.assertTrue(read("AGENTS.md",self.target).endswith("Owner rules."))
         self.install.rollback(self.target)
-        self.assertEqual(read("AGENTS.md", self.target), adapters.LEGACY_AGENTS_BOOTSTRAP)
-        self.assertEqual(read("CLAUDE.md", self.target), self.client)
+        self.assertEqual(read(k,self.target),before)
+        self.assertEqual(read("owner-history.txt",self.target),owner)
+        self.assertTrue(read("AGENTS.md",self.target).endswith("Owner rules."))
+
+    def test_nested_entries_and_disguised_skill_are_refused(self):
+        for path in ("foo/SKILL.md","nested/AGENTS.md","other/Claude.md","foo/Gemini.md",
+                     "00_AIOS/evergreen.json","00_system/routes.json","00_system/ROUTING.md", ".aios/operator_core/test.md"):
+            rev=harness.bump_source(self.source,{path:"bad"})
+            with self.assertRaisesRegex(Refusal,"Invalid single-entry") as ex:
+                release.build(self.source,rev,"2.0.0")
+            self.assertIn(path,str(ex.exception.details))
+
+    def test_all_entry_points_refuse_a_stranded_owner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(["git", "init", "-q", tmp], check=True)
+            os.mkdir(os.path.join(tmp, ".aios"))
+            for text in ("[old](./CLAUDE.md)", "[old](.aios/operator_core/OPERATOR_CORE.md)",
+                         "[old](docs/UNSTUCK_PROTOCOL.md)", "@./00_AIOS/routing.md"):
+                write(tmp, "AGENTS.md", text)
+                for action in (self.install.install, self.install.adopt, self.install.adopt_existing):
+                    with self.subTest(text=text, action=action.__name__):
+                        with self.assertRaisesRegex(Refusal, "retired imports"):
+                            action(tmp, self.next, self.source, harness.config())
+                        self.assertEqual(read("AGENTS.md", tmp), text)
+                        self.assertEqual(sorted(os.listdir(tmp)), [".aios", ".git", "AGENTS.md"])
+                        self.assertEqual(os.listdir(os.path.join(tmp, ".aios")), [])
+
+    def test_owner_entry_is_never_managed_by_new_package(self):
+        spec = dict(self.spec, seed=[p for p in self.spec["seed"] if p != "AGENTS.md"])
+        rev = harness.bump_source(self.source, {"release/package_spec.json": json.dumps(spec)})
+        with self.assertRaisesRegex(Refusal, "Invalid single-entry"):
+            release.build(self.source, rev, "2.0.0")
+
+    def test_missing_or_blank_previous_seed_stops_before_removing_anything(self):
+        os.rename(os.path.join(self.target, "CLAUDE.md"), os.path.join(self.target, "owner-history.txt"))
+        old = ".claude/skills/start-my-day/SKILL.md"
+        original = read(old, self.target)
+        entry = os.path.join(self.target, "AGENTS.md")
+        os.unlink(entry)
+        for value in (None, "", "   "):
+            if value is not None:
+                write(self.target, "AGENTS.md", value)
+            for op in (self.install.upgrade_plan, self.install.upgrade):
+                with self.assertRaisesRegex(Refusal, "AGENTS.md"):
+                    op(self.target, self.next, self.source)
+                self.assertEqual(original, read(old, self.target))
+                self.assertEqual(os.path.lexists(entry), value is not None)
+
+    def test_pinned_verification_catches_owner_entry_loss(self):
+        os.rename(os.path.join(self.target, "CLAUDE.md"), os.path.join(self.target, "owner-history.txt"))
+        write(self.target, "AGENTS.md", "Owner rules and approved Evergreen connection.")
+        self.install.upgrade(self.target, self.next, self.source)
+        os.unlink(os.path.join(self.target, "AGENTS.md"))
+        problems, _ = self.install.verify(self.target, source_repo=self.source)
+        self.assertTrue(any("AGENTS.md" in error for error in problems), problems)
+
+    def test_new_release_rejects_blank_entry(self):
+        rev = harness.bump_source(self.source, {"AGENTS.md": "  "})
+        with self.assertRaisesRegex(Refusal, "empty AGENTS.md"):
+            release.build(self.source, rev, "2.0.0")
+
+    def test_custom_owner_wording_is_preserved(self):
+        os.rename(os.path.join(self.target, "CLAUDE.md"), os.path.join(self.target, "owner-history.txt"))
+        text = "Check Evergreen first through our approved connection. Retain the local access rules."
+        write(self.target, "AGENTS.md", text)
+        self.install.upgrade(self.target, self.next, self.source)
+        self.assertEqual(read("AGENTS.md", self.target), text)
+        self.install.rollback(self.target)
+        self.assertEqual(read("AGENTS.md", self.target), text)
 
 
-if __name__ == "__main__":
-    unittest.main()
+import test_adopt_existing_3_1 as adoption
+
+
+class AdoptedTransition(adoption.Existing):
+    def test_earlier_adoption_cannot_upgrade_without_an_owner_entry(self):
+        self.write_plan(dict(adoption.PLAN, exclude=adoption.PLAN["exclude"] + ["AGENTS.md"]))
+        self.commit("owner supplies the root entry")
+        self.adopt()
+        self.commit("record the earlier adoption")
+        os.rename(os.path.join(self.target, "CLAUDE.md"), os.path.join(self.target, "owner-history.txt"))
+        self.commit("preserve legacy instructions")
+        spec = dict(harness.PACKAGE_SPEC, zero_skill_workspace=True,
+                    seed=harness.PACKAGE_SPEC["seed"] + ["AGENTS.md"],
+                    exclude=harness.PACKAGE_SPEC["exclude"] + ["CLAUDE.md", ".claude/skills/**"])
+        rev = harness.bump_source(self.source, {"AGENTS.md": read("AGENTS.md"),
+                                                "release/package_spec.json": json.dumps(spec)})
+        incoming = harness.approve(harness.build_manifest(self.source, rev, "3.1.0"))
+        for action in (adoption.install_mod.upgrade_plan, adoption.install_mod.upgrade):
+            error = self.refuses_unchanged(action, self.target, incoming, self.source)
+            self.assertIn("owner's AGENTS.md", str(error))

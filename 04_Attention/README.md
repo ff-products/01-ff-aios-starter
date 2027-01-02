@@ -1,6 +1,8 @@
 # 04_Attention: content, campaigns and performance
 
-Start at [the instance router](../00_AIOS/routing.md). This folder holds the company's audience-building work.
+Check Evergreen first through [AGENTS.md](../AGENTS.md). This folder holds workspace records.
+
+
 
 | Path | Holds |
 |---|---|

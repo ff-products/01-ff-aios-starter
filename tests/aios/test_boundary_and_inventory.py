@@ -310,6 +310,7 @@ class WhatTheRepoShips(Sandbox):
         rules = [line.split()[0].strip("/") for line in template.splitlines()
                  if line.strip() and not line.startswith("#")]
         denied = self.load(".aios/roles.json")["roles"]["operator"]["paths_denied"]
+        self.assertIn("AGENTS.md", denied)
         for pattern in denied:
             prefix = pattern[:-3] if pattern.endswith("/**") else pattern
             self.assertTrue(any(prefix == r or prefix.startswith(r + "/") for r in rules),
@@ -328,20 +329,10 @@ class WhatTheRepoShips(Sandbox):
 class Inventory(Sandbox):
     """What we say is in the Starter is what is in the Starter."""
 
-    def skills(self):
-        root = os.path.join(REAL_ROOT, ".claude", "skills")
-        return sorted(d for d in os.listdir(root)
-                      if os.path.isfile(os.path.join(root, d, "SKILL.md")))
-
-    def test_claude_md_names_every_skill(self):
-        # Name kept for the adapter evidence list; since 3.9 the map is AGENTS.md, which CLAUDE.md imports.
-        text = open(os.path.join(REAL_ROOT, "AGENTS.md")).read()
-        missing = [s for s in self.skills() if s not in text]
-        self.assertEqual(missing, [], "AGENTS.md is the map every tool reads each session")
-
-    def test_the_skills_catalog_names_every_skill(self):
-        text = open(os.path.join(REAL_ROOT, ".claude", "skills", "README.md")).read()
-        self.assertEqual([s for s in self.skills() if "**%s**" % s not in text], [])
+    def test_no_local_workflows(self):
+        for path in ["CLAUDE.md", "GEMINI.md", ".agents/skills", ".claude/skills"]:
+            self.assertFalse(os.path.lexists(os.path.join(REAL_ROOT, path)))
+        self.assertTrue(os.path.isfile(os.path.join(REAL_ROOT, "AGENTS.md")))
 
     def test_no_copy_of_anthropics_document_skills_ships(self):
         for name in ("docx", "pdf", "pptx", "xlsx"):
@@ -355,20 +346,12 @@ class Inventory(Sandbox):
                     .decode("utf-8", "replace")]
         self.assertEqual(carrying, [])
 
-    def test_the_document_skills_are_installed_from_anthropic_and_credited(self):
+    def test_no_automatic_plugin_and_credit_preserved(self):
         settings = self.load_settings()
-        self.assertEqual(settings["extraKnownMarketplaces"]["anthropic-agent-skills"]["source"],
-                         {"source": "github", "repo": "anthropics/skills"})
-        self.assertTrue(settings["enabledPlugins"]["document-skills@anthropic-agent-skills"])
-        declared = util.read_json(os.path.join(REAL_ROOT, ".template_version.json"))
-        self.assertEqual([p["id"] for p in declared["plugins"]],
-                         ["document-skills@anthropic-agent-skills"])
-        notice = open(os.path.join(REAL_ROOT, "THIRD_PARTY_NOTICES.md")).read()
-        self.assertIn("Anthropic", notice)
-        self.assertIn("document-skills@anthropic-agent-skills", notice)
-        wizard = open(os.path.join(REAL_ROOT, ".claude", "skills", "onboard_wizard",
-                                   "SKILL.md")).read()
-        self.assertIn("/plugin install document-skills@anthropic-agent-skills", wizard)
+        self.assertNotIn("anthropic-agent-skills", settings.get("extraKnownMarketplaces", {}))
+        self.assertNotIn("document-skills@anthropic-agent-skills", settings.get("enabledPlugins", {}))
+        self.assertEqual(util.read_json(os.path.join(REAL_ROOT, ".template_version.json"))["plugins"], [])
+        self.assertIn("Anthropic", open(os.path.join(REAL_ROOT, "THIRD_PARTY_NOTICES.md")).read())
         self.assertIn("THIRD_PARTY_NOTICES.md", open(os.path.join(REAL_ROOT, "LICENSE")).read())
 
     def load_settings(self):

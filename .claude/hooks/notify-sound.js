@@ -11,10 +11,7 @@
  * Pause switch, one per computer: the file ~/.ai-sounds-paused.
  *   pause:  touch ~/.ai-sounds-paused
  *   resume: rm ~/.ai-sounds-paused
- * It is checked before every sound, so switching needs no restart. /pause and /play flip it.
- * It lives outside ~/.claude on purpose: Claude Code protects that folder, so /pause could not
- * write there without a prompt every time.
- *
+ * The operator controls this local preference. No workflow command is required.
  * macOS only for now (the built-in `afplay` and system sounds). Anywhere else it stays silent.
  * The player is started detached, so the hook returns at once and never holds up Claude.
  *

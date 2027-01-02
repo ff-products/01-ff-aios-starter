@@ -4,11 +4,11 @@
 
 **Who owns it:** the company owns the repository in its own account or organization and grants helpers the access it chooses. Company work stays here. Separate deployed applications and restricted data stores keep their existing boundaries where required; a domain folder does not require another instance repository.
 
-**Where reusable intelligence lives:** Funnel Futurist's private Evergreen repository contains Copy, Creation, AI-Augmented Team, Profit OS, Attention and Development. A client can read it only after Funnel Futurist grants access. The company assistant reads an authorized method at a known commit and applies it here. [The read contract](docs/architecture/evergreen_aios.md) explains what must be verified. The company reference in [00_AIOS/evergreen.json](00_AIOS/evergreen.json) starts with no access and no methods granted.
+Read Evergreen through [AGENTS.md](AGENTS.md). Keep workspace data local. Verify the actual installation and permissions separately.
 
-**How it is arranged:** [00_AIOS/routing.md](00_AIOS/routing.md) maps requests to a brain and a company destination. The [customer journey](03_RevOps/customer_journey/journey_map.md) maps commercial and delivery handoffs; the [operator journey](02_Team_Ops/onboarding/operator_journey.md) maps a person's progress toward independent work.
+**How it is arranged:** [AGENTS.md](AGENTS.md) opens the approved Evergreen source. The [customer journey](03_RevOps/customer_journey/journey_map.md) maps commercial and delivery handoffs; the [operator journey](02_Team_Ops/onboarding/operator_journey.md) maps a person's progress toward independent work.
 
-The release owns the managed operating layer identified by `release/package_spec.json`. Company domain files, README and CLAUDE are seeds written once and preserved on later upgrades. An upgrade of managed files does not rewrite the company's constitution, change its folders or install a new business process by itself.
+The release owns the managed operating layer identified by `release/package_spec.json`. Company domain files, README and AGENTS.md are seeds written once and preserved on later upgrades. An upgrade of managed files does not rewrite the company's constitution, change its folders or install a new business process by itself.
 
 ## Setup and operation
 
@@ -31,7 +31,7 @@ No hosted Core, or FF key-issuance service is required for ordinary company work
 
 - Installed Starter release: `.aios/install.json`.
 - Company registry row: `estate.yaml`.
-- Evergreen source and access status: `00_AIOS/evergreen.json`.
+
 - Layout and release decisions: `docs/decisions/`.
 
 Pinned, approved releases remain the upgrade route. Keep existing company edits and use a reviewed adoption PR for new seed guidance.

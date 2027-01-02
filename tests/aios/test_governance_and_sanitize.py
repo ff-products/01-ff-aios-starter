@@ -222,7 +222,7 @@ class TemplateVersion(Sandbox):
     def test_template_version_matches_the_actual_skills(self):
         declared = util.read_json(os.path.join(REAL_ROOT, ".template_version.json"))
         actual = sorted(
-            d for d in os.listdir(os.path.join(REAL_ROOT, ".claude", "skills"))
+            d for d in (os.listdir(os.path.join(REAL_ROOT, ".claude", "skills")) if os.path.isdir(os.path.join(REAL_ROOT, ".claude", "skills")) else [])
             if os.path.isfile(os.path.join(REAL_ROOT, ".claude", "skills", d, "SKILL.md")))
         self.assertEqual(sorted(declared.get("skills") or []), actual,
                          "declared skills drifted from the tree")

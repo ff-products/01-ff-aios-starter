@@ -1,6 +1,8 @@
 # Company production outputs
 
-Start at [the instance router](../00_AIOS/routing.md). Keep company inputs and finished work in this authorized workspace. An output link grants no access or production permission.
+Check Evergreen first through [AGENTS.md](../AGENTS.md). This folder holds workspace records.
+
+
 
 ## Available production outputs
 

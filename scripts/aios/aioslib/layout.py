@@ -603,7 +603,7 @@ OLD_FOLDERS = ("01_Foundations", "02_Deliverables", "03_Quality_Control", "04_Cu
                "10_Departments", "11_Projects")
 BASELINE = (  # control id, path, what it is
     ("B1", "README.md", "the quick start"),
-    ("B2", "CLAUDE.md", "the instructions Claude reads"),
+    ("B2", "AGENTS.md", "the workspace entry"),
     ("B3", "estate.yaml", "this repository's registry row"),
     ("B4", ".github/CODEOWNERS", "who reviews the founder-only files"),
     ("B5", "SETUP.md", "setup: access, secrets, reviewer, hosting, first-run checks"),

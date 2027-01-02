@@ -1,6 +1,8 @@
 # 02_Team_Ops: people, projects and routines
 
-Start at [the instance router](../00_AIOS/routing.md). This folder holds how the team works.
+Check Evergreen first through [AGENTS.md](../AGENTS.md). This folder holds workspace records.
+
+
 
 | Path | Holds |
 |---|---|

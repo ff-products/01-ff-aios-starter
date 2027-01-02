@@ -5,7 +5,7 @@ The whole design rests on one boundary:
 * **managed** files belong to the release. The installer writes them, upgrade replaces them,
   rollback restores them, and `verify` re-hashes them. If you edit one, the workspace is
   *dirty* and upgrade refuses until you deal with it.
-* **seed** files are yours the moment they land: `CLAUDE.md`, your foundations, your
+* **seed** files are yours the moment they land: `AGENTS.md`, your foundations, your
   deliverables, your logs. Seeded once if absent, then **never touched again** by any
   lifecycle operation. This is what "upgrade preserves state" actually means.
 * **everything else you create** is invisible to the installer. It is not in the manifest,
@@ -513,6 +513,11 @@ def verify(target, record=None, source_repo=None):
         pin_problems, shipped = _pinned_release(record, source_repo)
         problems.extend(pin_problems + _seed_line_problems(record, source_repo))
         if shipped is not None:
+            if rev and record.get("package") == release_mod.PACKAGE and "AGENTS.md" in shipped:
+                try:
+                    _check_workspace_entry(target, {"created_from": {"git_rev": rev}}, source_repo, adopting=True)
+                except Refusal as error:
+                    problems.append(str(error))
             if _EXEC_BITS:
                 # The record's own exec field is the operator's to edit, like its hashes; what the
                 # release shipped is not (independent review).
@@ -1066,6 +1071,40 @@ def _prune_parents(target, paths, keep=None):
 
 # ─── install ────────────────────────────────────────────────────────────────
 
+def _check_workspace_entry(target, manifest, source_repo, adopting=False):
+    # Existing instructions belong to the owner. Do not strand an active legacy import.
+    if release_mod.load_spec(source_repo, manifest["created_from"]["git_rev"]).get("zero_skill_workspace"):
+        if os.path.islink(target):
+            raise Refusal(EXIT_STATE, "Review the linked workspace before installation")
+        if any(os.path.lexists(os.path.join(target, p)) for p in ("CLAUDE.md", "GEMINI.md")):
+            raise Refusal(EXIT_STATE, "Review and preserve legacy owner instructions before switching to one entry")
+        entry = os.path.join(target, "AGENTS.md")
+        if os.path.lexists(entry):
+            if os.path.islink(entry) or not os.path.isfile(entry):
+                raise Refusal(EXIT_STATE, "Unsafe AGENTS.md")
+            with open(entry, "rb") as stream:
+                text = stream.read().lower()
+            if not text.strip():
+                raise Refusal(EXIT_STATE, "An empty AGENTS.md needs owner review before the switch")
+            # Check imports, inline links and reference definitions. Leave plain migration notes alone.
+            import posixpath
+            from urllib.parse import unquote
+            destinations = re.findall(
+                rb"(?:@|\]\(\s*|^[ \t]{0,3}\[[^\]\n]+\]:\s*)<?([^#?>\s)]+)", text, re.M)
+            for raw in destinations:
+                path = unquote(raw.decode("utf-8", "replace")).casefold().replace("\\", "/")
+                path = posixpath.normpath("/" + path).lstrip("/")
+                if (path in ("00_aios/evergreen.json", "00_aios/routing.md", "00_aios/ref_skill_catalog.md",
+                             "docs/output-routing.md", "docs/unstuck_protocol.md", "claude.md", "gemini.md",
+                             "00_system/routes.json", "00_system/routing.md", ".aios/operator_core")
+                        or path.startswith((".aios/operator_core/", ".claude/skills/", ".agents/skills/"))):
+                    raise Refusal(EXIT_STATE, "Review retired imports in owner AGENTS.md before upgrading")
+            if b".claude/skills/" in text or b".agents/skills/" in text:
+                raise Refusal(EXIT_STATE, "Review retired imports in owner AGENTS.md before upgrading")
+        elif adopting:
+            raise Refusal(EXIT_STATE, "Adoption needs the owner's AGENTS.md before the switch")
+
+
 def install(target, manifest, source_repo, config, aios_lookup=None, render_governance=True):
     """Install an approved, pinned release into a clean target. Verified by readback.
 
@@ -1079,6 +1118,7 @@ def install(target, manifest, source_repo, config, aios_lookup=None, render_gove
     else:
         release_mod.require_consumable(manifest, source_repo, aios_lookup)
         orgconfig.require_valid(config)
+        _check_workspace_entry(target, manifest, source_repo)
 
     if os.path.lexists(install_record_path(target)):
         raise Refusal(EXIT_STATE, "this workspace already has an install record; use upgrade",
@@ -1644,6 +1684,7 @@ def _upgrade_preflight(target, manifest, source_repo, aios_lookup=None):
 
     release_mod.require_consumable(manifest, source_repo, aios_lookup)
     manifest = dict(manifest)
+    _check_workspace_entry(target, manifest, source_repo, adopting="adoption" in record)
     manifest.pop("_adoption", None)  # only ever set below, in this process, never read from a file
     # Adopted or not is read from git history, never only from the committed record a pull request can
     # edit: an adopted record that lost its adoption would get the plain upgrade, and a plain one that
@@ -1716,6 +1757,10 @@ def _upgrade_preflight(target, manifest, source_repo, aios_lookup=None):
     # and the client then deleted is still theirs to recreate (independent review).
     # Compared as a Mac or Windows disk sees names: `Notes/Plan.md` and `notes/plan.md` are one file.
     seed_keys = _seed_keys(record, manifest, source_repo, target)
+    if (layout_mod.key("AGENTS.md") in seed_keys
+            and not os.path.lexists(os.path.join(target, "AGENTS.md"))
+            and release_mod.load_spec(source_repo, manifest["created_from"]["git_rev"]).get("zero_skill_workspace")):
+        raise Refusal(EXIT_STATE, "AGENTS.md was previously seeded and removed. The owner must restore it before upgrading.")
     reclassified = sorted(p for p, e in files.items()
                           if e["class"] == "managed" and layout_mod.key(p) in seed_keys)
     if reclassified:
@@ -3156,6 +3201,7 @@ def _reserved_before_adoption(target):
 def _adopt_existing_locked(target, manifest, source_repo, config, plan_rel, aios_lookup):
     release_mod.require_consumable(manifest, source_repo, aios_lookup)
     orgconfig.require_valid(config)
+    _check_workspace_entry(target, manifest, source_repo, adopting=True)
     if os.path.lexists(install_record_path(target)):
         raise Refusal(EXIT_STATE, "this workspace already has an install record; use upgrade",
                       [install_record_path(target)])
@@ -3925,6 +3971,7 @@ def adopt(target, manifest, source_repo, config, aios_lookup=None):
     """
     release_mod.require_consumable(manifest, source_repo, aios_lookup)
     orgconfig.require_valid(config)
+    _check_workspace_entry(target, manifest, source_repo, adopting=True)
     if os.path.isfile(install_record_path(target)):
         raise Refusal(EXIT_STATE, "this workspace already has an install record")
     # Before the first write, as every operation: no file it pins or writes, and none of the installer's own

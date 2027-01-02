@@ -522,9 +522,7 @@ def cmd_start(args):
         _say("           (a workspace made with \"Use this template\" copies mutable main;")
         _say("            run `aios adopt` to pin it, per founder ruling D3)")
     _say("")
-    _say("your moves:")
-    for item in spec.get("skills") or []:
-        _say("  /%s" % item)
+    _say("Start at AGENTS.md. Check the authorized Evergreen source first.")
     if spec.get("actions"):
         _say("founder actions: %s" % ", ".join(spec["actions"]))
     denied = roles.denied_paths(policy, role)
@@ -726,59 +724,6 @@ def cmd_adapters_check(args):
     if found:
         raise Refusal(util.EXIT_PACKAGE, "the adapter manifest and the tree disagree", found)
     _say("adapter manifest ok: every tool-specific file is declared")
-    return EXIT_OK
-
-
-def cmd_adapters_adopt_entry(args):
-    repo = os.path.abspath(args.target)
-    for rel in (adapters.AGENTS_PATH, adapters.CLAUDE_PATH):
-        if os.path.lexists(os.path.join(repo, rel)) and not util.is_tracked(repo, rel):
-            raise Refusal(util.EXIT_STATE, "%s isn't committed; nothing was changed" % rel, ["commit it, then run this again"])
-    dirty = util.git(repo, ["status", "--porcelain", "--", adapters.AGENTS_PATH, adapters.CLAUDE_PATH])
-    if dirty.strip():
-        raise Refusal(util.EXIT_STATE, "AGENTS.md or CLAUDE.md has uncommitted changes; nothing was changed",
-                      [dirty.strip(), "commit them, then run this again (git is how you undo this step)"])
-    changed = adapters.adopt_entry(repo)
-    if not changed:
-        _say("already done: CLAUDE.md imports AGENTS.md")
-    for line in changed:
-        _say(line)
-    if changed:
-        _say("review the diff, commit it; to undo before committing: git checkout -- AGENTS.md CLAUDE.md")
-    return EXIT_OK
-
-
-def cmd_adapters_render_skills(args):
-    repo = os.path.abspath(args.repo)
-    if os.path.lexists(os.path.join(repo, ".aios", "install.json")):
-        raise Refusal(util.EXIT_STATE, "render-skills is a Starter source authoring command, not an installed-workspace update")
-    entries = adapters.render_codex_skills(repo)
-    links = util.gitlinks(repo)
-    for path in entries:
-        foreign = util.inside_another_repository(repo, path, links)
-        if foreign:
-            raise Refusal(util.EXIT_STATE, "native skill authoring would write inside another repository; nothing was changed", [foreign])
-    for path, text in entries.items():
-        util.write_file(repo, path, text.encode("utf-8"), "100644")
-    _say("wrote %d native Codex entries from canonical .claude/skills metadata" % len(entries))
-    return EXIT_OK
-
-
-def cmd_adapters_render_evergreen_skills(args):
-    repo = os.path.abspath(args.target)
-    if args.check:
-        found = adapters.evergreen_stub_problems(repo)
-        if found:
-            raise Refusal(util.EXIT_VERIFY, "the Evergreen skill stubs differ from 00_AIOS/evergreen.json", found)
-        _say("Evergreen skill stubs match 00_AIOS/evergreen.json (%d skill(s))" % len(adapters.evergreen_skills(repo)))
-        return EXIT_OK
-    written, removed = adapters.write_evergreen_stubs(repo)
-    for rel in written:
-        _say("wrote   %s" % rel)
-    for rel in removed:
-        _say("removed %s (no longer selected)" % rel)
-    _say("%d skill(s) selected; %d stub(s) written, %d removed; review the diff and commit"
-         % (len(adapters.evergreen_skills(repo)), len(written), len(removed)))
     return EXIT_OK
 
 
@@ -1023,18 +968,6 @@ def build_parser():
     adc = adsub.add_parser("check", help="the manifest and the tree must agree")
     adc.add_argument("--repo", default=_repo_root())
     adc.set_defaults(func=cmd_adapters_check)
-    adr = adsub.add_parser("adopt-entry", help="3.9: make AGENTS.md the entry and CLAUDE.md its one-line pointer")
-    adr.add_argument("--target", default=".")
-    adr.set_defaults(func=cmd_adapters_adopt_entry)
-    ads = adsub.add_parser("render-skills", help="write thin native Codex entries for the eight supported workflows")
-    ads.add_argument("--repo", default=_repo_root())
-    ads.set_defaults(func=cmd_adapters_render_skills)
-
-    are = adsub.add_parser("render-evergreen-skills", help="3.10: write thin .claude/.agents skill stubs for the Evergreen skills 00_AIOS/evergreen.json selects")
-    are.add_argument("--target", default=".")
-    are.add_argument("--check", action="store_true", help="only report stubs that differ from the selection")
-    are.set_defaults(func=cmd_adapters_render_evergreen_skills)
-
     pr = sub.add_parser("protected", help="protected-text scan of the public tree")
     prsub = pr.add_subparsers(dest="subcommand")
     pf = prsub.add_parser("fingerprint", help="PRIVATE side: protected files -> fingerprint list")

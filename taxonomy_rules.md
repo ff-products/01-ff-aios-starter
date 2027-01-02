@@ -40,7 +40,7 @@ Example: `offer_stack.md` → `offer_stack_v2.md`
 | Content Type | Folder |
 |---|---|
 | Who we are: strategy, research, positioning, offers, pricing, avatar | `00_AIOS/company/` |
-| Which domain takes which request | `00_AIOS/routing.md` |
+| Where to start | [AGENTS.md](AGENTS.md) |
 | Company decisions | `00_AIOS/decisions_log.md` |
 | Waiting for review, QC rubric, QC preferences, revision notes | `00_AIOS/review_queue/` |
 | Tools and connected capabilities | `00_AIOS/systems/` |

@@ -1,6 +1,6 @@
 {
   "schema": "ff-aios-starter/package-spec@1",
-  "_comment": "Which paths ship in a release, and who owns each one after install. managed = the release owns it (replaced on upgrade, verified by readback). seed = written once if absent, then yours forever. Anything excluded never ships; anything you create yourself is invisible to the installer. client_owned = paths that are the client's by contract and never part of any package (the settings override layer): the installer never writes, replaces, verifies or removes them, and a release build refuses a source that tracks one. seed_lines = declared lines a release adds once to a seed file that predates them (the operator core's import, and since 3.0 the folder map's import, in CLAUDE.md before 3.9, in AGENTS.md from 3.9); never twice, never into a deleted file, taken back by rollback. layout = the 3.0 folder move (see its own comment).",
+  "_comment": "New package only. Preserve customer-owned seeds and local settings during upgrades.",
   "exclude": [
     "00-standards/**",
     ".github/workflows/standards.yml",
@@ -13,10 +13,17 @@
     ".githooks/**",
     "**/__pycache__/**",
     "*.pyc",
-    "*.pyo"
+    "*.pyo",
+    ".claude/skills/**",
+    ".agents/skills/**",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "docs/UNSTUCK_PROTOCOL.md",
+    "00_AIOS/routing.md",
+    "docs/output-routing.md",
+    ".aios/operator_core/**"
   ],
   "seed": [
-    "CLAUDE.md",
     "AGENTS.md",
     "README.md",
     ".gitignore",
@@ -42,20 +49,7 @@
     ".claude/settings.local.json",
     ".aios/core_bridge/instance.json"
   ],
-  "seed_lines": [
-    {
-      "path": "AGENTS.md",
-      "line": "@.aios/operator_core/OPERATOR_CORE.md"
-    },
-    {
-      "path": "AGENTS.md",
-      "line": "@00_AIOS/routing.md"
-    },
-    {
-      "path": "AGENTS.md",
-      "line": "@docs/output-routing.md"
-    }
-  ],
+  "seed_lines": [],
   "layout": {
     "_comment": "Starter 3.0 instance layout. On upgrade from layout 2, every file under a retired folder that the installed release doesn't manage moves to its new folder: a hard link, then the old name removed, so bytes, size and mode never change. Longest matching 'from' wins; every retired folder has a catch-all. Planned and journaled before the first move; refused, changing nothing, on any existing destination, case or Unicode collision, symlink, nested repository or other disk. The quarantine names are set aside in the upgrade's backup, not moved. A website folder moves only after Vercel confirms no project still builds the old path.",
     "version": "3",
@@ -163,5 +157,6 @@
       "Thumbs.db",
       "desktop.ini"
     ]
-  }
+  },
+  "zero_skill_workspace": true
 }

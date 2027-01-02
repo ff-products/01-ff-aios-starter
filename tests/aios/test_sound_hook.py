@@ -182,46 +182,17 @@ class Plan(unittest.TestCase):
 
 
 class Switch(unittest.TestCase):
-    """/pause and /play: the shell line each skill runs when typed, against a throwaway home."""
-
-    def setUp(self):
-        self.home = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, self.home, True)
-        os.makedirs(os.path.join(self.home, ".claude"))
-
-    def skill(self, name):
-        with open(os.path.join(REAL_ROOT, ".claude", "skills", name, "SKILL.md")) as fh:
-            return fh.read()
-
-    def flip(self, name):
-        lines = re.findall(r"!`([^`]+)`", self.skill(name))
-        self.assertEqual(len(lines), 1, "one shell line, so the check runs after the change")
-        done = subprocess.run(["sh", "-c", lines[0]], env=dict(os.environ, HOME=self.home),
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
-        self.assertEqual((done.returncode, done.stderr), (0, b""), name)
-        return done.stdout.decode().strip()
-
-    def test_pause_and_play_flip_the_file_the_sound_hook_reads(self):
-        self.assertEqual(self.flip("pause"), "PAUSED")
-        self.assertIsNone(plan("done", "darwin", self.home))
-        self.assertEqual(self.flip("play"), "PLAYING")
-        self.assertIsNotNone(plan("done", "darwin", self.home))
-
-    def test_both_are_safe_to_repeat(self):
-        self.assertEqual([self.flip("pause"), self.flip("pause")], ["PAUSED", "PAUSED"])
-        self.assertEqual([self.flip("play"), self.flip("play")], ["PLAYING", "PLAYING"])
-
-    def test_neither_runs_unless_typed(self):
-        for name in ("pause", "play"):
-            self.assertIn("\ndisable-model-invocation: true\n", self.skill(name), name)
-
-    def test_the_switch_works_without_a_permission_prompt(self):
-        # Claude Code refuses skill writes inside ~/.claude (a protected folder), and asks before
-        # any write outside the project unless the skill grants that one file. Seen live, 10-11.
-        for name in ("pause", "play"):
-            text = self.skill(name)
-            self.assertNotIn("~/.claude/", re.findall(r"!`([^`]+)`", text)[0], name)
-            self.assertIn("Edit(~/.ai-sounds-paused)", text, name)
+    def test_direct_preference_is_reversible_and_repeatable(self):
+        with tempfile.TemporaryDirectory() as home:
+            marker=os.path.join(home, ".ai-sounds-paused")
+            for _ in range(2):
+                with open(marker, "a"):
+                    pass
+                self.assertIsNone(plan("done","darwin",home))
+            os.remove(marker)
+            for _ in range(2):
+                self.assertIsNotNone(plan("done","darwin",home))
+                self.assertFalse(os.path.exists(marker))
 
 
 class RealHook(unittest.TestCase):

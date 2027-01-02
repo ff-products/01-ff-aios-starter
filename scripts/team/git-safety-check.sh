@@ -2,8 +2,8 @@
 # ============================================================================
 # git-safety-check.sh — read-only operator/branch/sync status.
 #
-# Used by the /start-my-day and /wrap-up skills. Prints a human-readable STATUS
-# block followed by KEY=VALUE lines the skills parse.
+# Prints a human-readable STATUS
+# block followed by KEY=VALUE lines for tools.
 #
 # It NEVER changes anything: no checkout, no pull, no commit, no reset.
 # It ALWAYS exits 0. The ONLY optional side effect is `--fetch`, which updates

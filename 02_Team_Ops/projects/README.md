@@ -1,5 +1,8 @@
 # Projects
 
+Check Evergreen first through [AGENTS.md](../../AGENTS.md). This folder holds workspace records.
+
+
 One folder per project, and each starts with its written plan: `PROJECT.md`. Copy `_template/` to start one.
 
 `PROJECT.md` holds the meaning (the outcome, scope, decisions, acceptance, evidence). Your task tool (ClickUp or similar) holds the live tasks and links back here. When something changes in a meeting, update `PROJECT.md` first, then the tasks.

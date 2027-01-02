@@ -133,7 +133,7 @@ class Permissions(unittest.TestCase):
         allowed = set(tools.group(1).split(","))
         self.assertEqual(allowed, {"Read", "Glob", "Grep", "Edit(./review.md)", "Edit(./verdict.json)"})
         steps = self.steps(ai)
-        model = steps["Claude review (pr_review skill)"]
+        model = steps["Claude review (read only)"]
         self.assertNotIn("GH_TOKEN", model, "the model step holds no GitHub token")
         self.assertNotIn("github.token", model)
         self.assertNotIn("push them", ai)
@@ -152,7 +152,7 @@ class Permissions(unittest.TestCase):
         checkout = ai.index("uses: actions/checkout@")
         discard = ai.index("      - name: Discard review files from the pull request\n")
         collect = ai.index("      - name: Collect the pull request for the reviewer\n")
-        review = ai.index("      - name: Claude review (pr_review skill)\n")
+        review = ai.index("      - name: Claude review (read only)\n")
         self.assertLess(checkout, discard, "the files are removed after the checkout brings them in")
         self.assertLess(discard, collect, "and before this run's .pr_context/ is written")
         self.assertLess(collect, review)
@@ -199,7 +199,7 @@ class Permissions(unittest.TestCase):
         steps = self.steps(ai)
         self.assertIn("if: needs.static_checks.outputs.has_block != 'true'", ai)
         for name in ["Discard review files from the pull request", "Collect the pull request for the reviewer",
-                     "Claude review (pr_review skill)", "Post the review", "Require a valid verdict (a finished review passes even if the action reported an error)"]:
+                     "Claude review (read only)", "Post the review", "Require a valid verdict (a finished review passes even if the action reported an error)"]:
             conditions = re.findall(r"^        if: (.+)$", steps[name], re.M)
             self.assertEqual(len(conditions), 1, name)
             self.assertIn("env.HAS_CLAUDE_CREDENTIAL == 'yes'", conditions[0], name)
@@ -222,18 +222,51 @@ class Permissions(unittest.TestCase):
         download = gate.split("actions/download-artifact@", 1)[1].split("\n      - ", 1)[0]
         self.assertIn("name: ai_verdict", download)
         self.assertNotIn("run-id", download, "only the artifact from this workflow run")
-        self.assertIn("&& !codeownerTouched && v && tierEligible;", gate, "no verdict, no auto-merge")
+        self.assertIn("&& validVerdict(v) && !codeownerTouched && tierEligible;", gate, "no verdict, no auto-merge")
 
-    def test_the_skill_tells_the_ci_reviewer_to_suggest_not_push(self):
-        skill = read(os.path.join(harness.REPO_ROOT, ".claude", "skills", "pr_review", "SKILL.md"))
-        ci = skill.split("## CI MODE", 1)[1].split("## FORBIDDEN", 1)[0]
-        self.assertNotIn("[pr-autofix]", ci)
-        self.assertNotRegex(ci, r"(?i)\bcommit to the PR's head branch\b")
-        self.assertNotIn("gh pr review", ci, "in CI the workflow posts; the model has no gh")
-        self.assertIn(".pr_context/diff.txt", ci)
-        self.assertIn("./review.md", ci)
-        self.assertIn("Never edit, commit or push in CI mode", skill)
+    def test_ci_review_contract_is_self_contained(self):
+        ci = self.steps(jobs(read(PR_REVIEW))["ai_review"])["Claude review (read only)"]
+        for phrase in (".pr_context/diff.txt", "./review.md", "./verdict.json", "Never edit, commit or push in CI mode", "has_error_severity", "codeowner_path_touched", "quality_score"):
+            self.assertIn(phrase, ci)
+        for phrase in ("/pr_review ", "[pr-autofix]", "gh pr review"):
+            self.assertNotIn(phrase, ci)
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VerdictContract(unittest.TestCase):
+    def test_post_completion_and_gate_require_the_same_complete_verdict(self):
+        import subprocess
+        src = read(PR_REVIEW)
+        validators = re.findall(r'const validVerdict = v => [^;]+;', src)
+        self.assertEqual(len(validators), 3)
+        self.assertEqual(len(set(validators)), 1)
+        self.assertIn('if(!validVerdict(v)) process.exit(1)', src)
+        self.assertIn('process.exit(validVerdict(v) ? 0 : 1)', src)
+        gate = jobs(src)["gate"]
+        checks = "\n".join(re.findall(
+            r"^          const (?:staticBlocked|staticReported|notConfigured|aiErrored|hasErrorSeverity|codeownerTouched|score|adds|gateFail|tierEligible|eligible) =\s*[^;]+;",
+            gate, re.M))
+        code = validators[0] + """
+          function decide(v, ADDITIONS='20', AI_RESULT='success', STATIC_BLOCK='false', STATIC_RESULT='success') {
+        """ + checks + """
+            return !!eligible;
+          }
+          const assert = require("node:assert/strict");
+          const ok = {quality_score:9,has_error_severity:false,codeowner_path_touched:false,plain_english:"Inspected the diff."};
+          assert.equal(decide(ok),true);
+          assert.equal(decide({quality_score:9}),false);
+          for (const key of Object.keys(ok)) {
+            const sample={...ok}; delete sample[key];
+            assert.equal(decide(sample),false);
+          }
+          for (const patch of [{quality_score:"9"},{quality_score:9.5},{quality_score:11},{configured:false},
+            {has_error_severity:0},{codeowner_path_touched:null},{plain_english:" "},{has_error_severity:true},
+            {codeowner_path_touched:true}]) assert.equal(decide({...ok,...patch}),false);
+          for (const count of ["", "bad", "-1", "1001"]) assert.equal(decide(ok,count),false);
+          assert.equal(decide(ok,"20","skipped"),false);
+          assert.equal(decide(ok,"20","success",""),false);
+        """
+        subprocess.run(["node","-e",code],check=True)

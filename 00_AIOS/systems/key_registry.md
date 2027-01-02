@@ -6,7 +6,7 @@ Every key you hold, one row each, so you always know exactly what tech you have.
 - **Where values live:** the provider account that issued the key, your password manager, your own core `.env` (never committed) and, for a deployed app that needs it, that host's encrypted settings. Anywhere else, the key is exposed.
 - **Labels:** the five labels for each key (purpose, phase, where to get it, cost, owner) sit above it in your `.env`.
 - **Tools:** `connections.md` in this folder lists the tools themselves.
-- **Upkeep:** run `/env_keys` to add, share or retire a key and keep this file current.
+- **Upkeep** Only the assigned custodian may change access. Record names and approved locations here, never values.
 
 | Key name | Tool | Purpose | Who holds it | Status |
 |---|---|---|---|---|
@@ -35,4 +35,8 @@ One row per config whose access token you hold. Names and labels only. See the `
 - **not set up:** listed but not created.
 - **retired:** deleted from your `.env` and revoked at the provider. Keep the row so the history stays clear.
 
-**Later:** the connectors on each Claude account may be added here too. They hold no key in your `.env`, but they're still tech you have.
+**Later:** the connectors on each assistant account may be added here too. They hold no key in your `.env`, but they're still tech you have.
+
+## Check availability
+
+Ask the authorized operator to check only the required setting in its intended environment. Use an approved presence indicator. Report present, missing or unknown, with the environment, owner and check time. Never print file contents, values, fragments or arbitrary input lines. If the interface cannot check presence safely, leave it unknown. A present setting does not prove that the consumer works.

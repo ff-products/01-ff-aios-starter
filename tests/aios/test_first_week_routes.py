@@ -1,10 +1,4 @@
-"""The written route a beginner follows: a current setup guide, and five jobs that work without Evergreen.
-
-Each check pins a defect found by installing 3.10.0 from its own guide: the guide still installed 3.9.0,
-four first-week jobs had no result page, a page linked a private repository, and a task saved the obvious
-way was refused by the status page.
-"""
-
+"""First week begins with a single entry and explicit access."""
 import importlib.util
 import json
 import os
@@ -33,33 +27,22 @@ def version(name):
 
 
 class SetupGuide(unittest.TestCase):
-    def test_the_commands_name_one_release_no_older_than_the_newest_approved(self):
-        approved = []
-        for name in os.listdir(os.path.join(ROOT, "releases")):
-            if re.match(r"^starter-\d+\.\d+\.\d+\.json$", name):
-                record = json.loads(read("releases/" + name))
-                if record["status"] == "approved":
-                    approved.append(record["release_id"])
-        named = set(re.findall(r"starter-\d+\.\d+\.\d+(?!\d)", read("GETTING_STARTED.md")))
-        self.assertEqual(len(named), 1, "the guide mixes releases: %s" % sorted(named))
-        self.assertGreaterEqual(version(named.pop()), max(version(r) for r in approved))
-
+    def test_install_requires_approved_release_and_verification(self):
+        guide = read("GETTING_STARTED.md")
+        self.assertIn("--release APPROVED_MANIFEST", guide)
+        self.assertIn("verify --target", guide)
+        self.assertNotIn("Use this template", guide)
 
 class FirstWeekJobs(unittest.TestCase):
-    def test_the_managed_route_opens_every_result_page(self):
-        text = read(ROUTES)
-        for rel in CONTRACTS + (".claude/skills/intake/SKILL.md",):
-            self.assertIn("](../%s)" % rel, text)
-
-    def test_each_result_page_has_inputs_steps_output_receiver_and_check(self):
-        for rel in CONTRACTS:
-            headings = re.findall(r"(?m)^## (.+)$", read(rel))
-            self.assertEqual(headings, ["Inputs", "Process", "Outputs", "Who receives it", "Check"], rel)
-
-    def test_outputs_that_need_evergreen_say_so_before_anything_else(self):
-        for name in ("competitor_report", "draft_clarity_review"):
-            first = read("01_Creation/outputs/%s/README.md" % name).split("\n\n")[1]
-            self.assertTrue(first.startswith("> **Needs Evergreen access**"), name)
+    def test_results_use_the_entry(self):
+        self.assertFalse(os.path.exists(os.path.join(ROOT, ROUTES)))
+        for k in CONTRACTS:
+            text=read(k)
+            link=re.search(r"\[AGENTS.md\]\(([^)]+)\)",text)
+            self.assertEqual(os.path.normpath(os.path.join(os.path.dirname(k), link[1])), "AGENTS.md")
+            self.assertIn("Check Evergreen first", text)
+            self.assertNotIn("## Process",text)
+        self.assertIn("stop the dependent work",read("AGENTS.md"))
 
     def test_shipped_pages_do_not_link_a_private_ff_repository(self):
         skip = ("evidence", "releases", "release", "tests", ".git", "00-standards")

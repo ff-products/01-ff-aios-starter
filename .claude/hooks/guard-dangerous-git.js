@@ -75,7 +75,7 @@ if (require.main === module) {
             permissionDecision: 'ask',
             permissionDecisionReason:
               `SAFETY CHECK: this can permanently delete work that isn't pushed (so it can't be recovered). ${why}. ` +
-              `Confirm the operator truly intends this BEFORE running it. If they're unsure, stop — \`/start-my-day\`, \`/wrap-up\`, and \`/resolve-conflict\` protect their work instead.`,
+              "Confirm the exact operation with the owner. If unsure, stop and preserve the current work.",
           },
         }));
       }

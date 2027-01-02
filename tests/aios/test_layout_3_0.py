@@ -814,7 +814,7 @@ class FreshAndContract(Sandbox):
 
     def setUp(self):
         super(FreshAndContract, self).setUp()
-        extra = {"README.md": "# readme\n", "estate.yaml": 'kind_target: "instance"\nrepo: "acme-aios"\n',
+        extra = {"AGENTS.md": "# Workspace\n", "README.md": "# readme\n", "estate.yaml": 'kind_target: "instance"\nrepo: "acme-aios"\n',
                  "SETUP.md": "# setup\n", "REPO_CONTEXT.md": "# context\n",
                  "docs/decisions/0001-layout.md": "# 0001\n"}
         for d in layout_mod.DOMAIN_FOLDERS:
@@ -1772,19 +1772,13 @@ class ReleaseRecord(unittest.TestCase):
                 missing.append("%s -> %s" % (p, new))
         self.assertEqual(missing, [])
 
-    def test_routing_md_lists_every_old_folder(self):
-        with open(os.path.join(harness.REPO_ROOT, "00_AIOS", "routing.md"), encoding="utf-8") as fh:
-            text = fh.read()
-        for root in LAYOUT["retired_roots"]:
-            self.assertIn("`%s/`" % root, text, root)
-
-    def test_the_map_line_is_declared_and_in_the_template_once(self):
-        spec_file = os.path.join(harness.REPO_ROOT, "release", "package_spec.json")
-        spec = util.read_json(spec_file)
-        # since 3.9 the seed lines live in AGENTS.md, which CLAUDE.md imports
-        self.assertIn({"path": "AGENTS.md", "line": MAP_LINE}, spec["seed_lines"])
+    def test_layout_conversion_kept_outside_entry(self):
+        spec = util.read_json(os.path.join(harness.REPO_ROOT, "release", "package_spec.json"))
+        self.assertEqual(set(spec["layout"]["retired_roots"]),set(LAYOUT["retired_roots"]))
+        self.assertEqual(spec["seed_lines"],[])
+        self.assertFalse(os.path.exists(os.path.join(harness.REPO_ROOT,"00_AIOS","routing.md")))
         with open(os.path.join(harness.REPO_ROOT, "AGENTS.md"), encoding="utf-8") as fh:
-            self.assertEqual(fh.read().splitlines().count(MAP_LINE), 1)
+            self.assertNotIn(MAP_LINE,fh.read())
 
 
 class PlannerUnits(unittest.TestCase):

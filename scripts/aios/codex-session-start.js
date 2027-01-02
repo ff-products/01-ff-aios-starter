@@ -17,7 +17,7 @@ function decision(event, options = {}) {
     }
     const { collectStatus, formatStatus } = require('../../.claude/hooks/git-staleness-check.js');
     const state = collectStatus(root, { ...options, refresh: false, releaseNotice: false });
-    const context = formatStatus(state, { localOnly: true, startMyDay: '$start-my-day', wrapUp: '$wrap-up' });
+    const context = formatStatus(state, { localOnly: true });
     if (!context) throw new Error('status unavailable');
     return { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: context.slice(0, 6000) } };
   } catch (_) {

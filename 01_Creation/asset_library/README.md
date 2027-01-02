@@ -1,5 +1,8 @@
 # Asset library
 
+Check Evergreen first through [AGENTS.md](../../AGENTS.md). This folder holds workspace records.
+
+
 The one shared library. Every asset (a photo, a logo, a video, a screenshot, a testimonial) has one record, and every other folder points at it rather than copying it.
 
 Each record is a short Markdown file next to the asset, named like it: `<asset>.md`.

@@ -88,6 +88,8 @@ def select_files(repo, rev, spec):
                 "the package would ship a link, which dangles on a fresh clone: %s" % path,
                 ["untrack it, or commit a real file, or exclude it in release/package_spec.json"],
             )
+        if spec.get("zero_skill_workspace") and path == "AGENTS.md" and not data.strip():
+            raise Refusal(EXIT_PACKAGE, "Invalid single-entry package: empty AGENTS.md")
         out.append((path, cls, mode, util.sha256_bytes(data)))
     out.sort(key=lambda r: r[0])
     return out
@@ -113,6 +115,13 @@ def build(repo, rev, version, spec=None, branch=None, credentials=None, min_upgr
     if reserved:
         raise Refusal(EXIT_PACKAGE, "the package would ship the installer's own state paths", reserved[:20])
 
+    if spec.get("zero_skill_workspace"):
+        forbidden = [p for p, *_ in files if p.casefold().startswith((".claude/skills/", ".agents/skills/", ".aios/operator_core/")) or (p != "AGENTS.md" and p.split("/")[-1].lower() == "agents.md")
+                     or p.rsplit("/", 1)[-1].lower() in ("skill.md", "claude.md", "gemini.md")
+                     or p.casefold() in ("docs/unstuck_protocol.md", "00_aios/routing.md", "docs/output-routing.md",
+                                         "00_aios/evergreen.json", "00_aios/ref_skill_catalog.md", "00_system/routes.json", "00_system/routing.md")]
+        if forbidden or not any(p == "AGENTS.md" and cls == "seed" for p, cls, *_ in files):
+            raise Refusal(EXIT_PACKAGE, "Invalid single-entry package", forbidden)
     skills = sorted({
         p.split("/")[2] for p, _c, _m, _s in files
         if p.startswith(".claude/skills/") and p.count("/") >= 3
