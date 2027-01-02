@@ -61,4 +61,4 @@ It catches an ordering mistake before the preview database does.
 ## Where this is used
 
 - FF's own app, connected 2026-11-13.
-- For Supabase, use the shared design standard in Evergreen at `00_system/standards/supabase/README.md`. Preserve prechange review and recovery. Stop if it cannot be read.
+- Before a Supabase change, verify the current design standard, review the proposed change and confirm how to recover. Stop if the required standard is unavailable.

@@ -1,6 +1,6 @@
 # Connect this workspace
 
-Use the existing GitHub App to read Evergreen. Verify the identity can open `funnel-futurist/ff-evergreen-intelligence/AGENTS.md` and follow the link to one requested result. If the host does not open this workspace’s [AGENTS.md](AGENTS.md), read it explicitly. If the read fails, tell the repository owner what failed. Never paste credentials or install a local substitute.
+Start at this workspace’s [AGENTS.md](AGENTS.md). Verify the assistant doing the work can open Evergreen through the existing GitHub App and find one requested result. If the host skips the workspace entry, open it explicitly. If access fails, report the failed read to the owner. Never paste credentials or install a local substitute.
 
 Keep company access, private records and permission to act with the workspace owner. The job determines the deliverable. There is no method list to configure.
 

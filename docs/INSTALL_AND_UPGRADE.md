@@ -11,7 +11,7 @@ An upgrade changes the machine. It never touches your work.
 
 ## Evergreen and company adoption
 
-The company instance is one private, company-owned AIOS repository with domain folders. Use the GitHub App to open Evergreen’s AGENTS.md for reusable methods. Follow [Evergreen and AIOS](architecture/evergreen_aios.md) to verify that read route; do not configure the deprecated hosted-Core client for a new workspace.
+The company instance is one private, company-owned AIOS repository with domain folders. Start at the workspace [AGENTS.md](../AGENTS.md) for reusable methods. Follow [Evergreen and AIOS](architecture/evergreen_aios.md) to verify that read route; do not configure the deprecated hosted-Core client for a new workspace.
 
 The root README/AGENTS.md and customer/team journey files are **seeds** under the existing package specification. New installations receive them once; upgrades preserve existing company versions. This change adds no managed overwrite, folder move or installer behavior. Existing workspaces need a separate reviewed adoption PR for their instructions and maps. A source merge or package verification alone does not establish Evergreen access.
 
@@ -62,7 +62,7 @@ founder-only.
 ## Moving an existing company to one entry
 
 1. Verify the installed release against its source. Record the revision and a recoverable copy of local rules, including untracked work, in the company’s private storage. Check the current release manifest to distinguish managed files from owner files.
-2. Read the owner’s existing instructions with the owner. Preserve local safety rules, responsibilities and recovery steps. Keep `AGENTS.md` at the root and include the Evergreen repository reference from [the connection guide](../SETUP.md). Review active imports and links to old routing files and old skills. Record useful local exceptions with their owners. Confirm a real work request can still reach its authorized source.
+2. Read the owner’s existing instructions with the owner. Preserve local safety rules, responsibilities and recovery steps. Keep `AGENTS.md` at the root and check the Evergreen connection using [the setup guide](../SETUP.md). Review active imports and links to old routing files and old skills. Record useful local exceptions with their owners. Confirm a real work request can still reach its authorized source.
 3. Before retiring the old entry, have the owner review and add an explicit `/AGENTS.md` rule in the existing `.github/CODEOWNERS` for the same authorized owners. Preserve local assignments. In a private rehearsal with the incoming role rules, run `python3 scripts/aios/aios.py instance check --offline` and inspect the local founder rule for `AGENTS.md`. A successful governance syntax check alone cannot confirm coverage. Resolve a missing rule before switching. Verify remote branch enforcement separately because offline checks cannot establish it.
 4. Retire a second owner entry only after preserving and reviewing it. Leave managed removals to the approved upgrade. If current ownership is uncertain or a managed file would have to be edited by hand, stop and ask the release owner to reconcile the plan.
 5. Review the upgrade dry run before applying it. Recheck role, source access, the private working files and one real task after installation. If a dependency breaks, pause that job. Roll back only under the approved recovery procedure. Owner edits made before upgrade have their own recovery copy.
